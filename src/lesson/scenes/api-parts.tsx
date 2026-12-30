@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BOXED } from "./parts";
+import { End } from "./parts";
 import { now, wait } from "./shapes";
 
 // One call to a model, in two shapes: who talks to whom, and the request or the reply as JSON.
@@ -15,10 +15,6 @@ export const Line = ({ way, label, ms = 0 }: { way: "right" | "left"; label?: Re
       <span className={cn("sc-fade absolute top-[0.05em] size-0 border-y-[0.3em] border-y-transparent", way === "right" ? "right-0 border-l-[0.5em] border-l-foreground" : "left-0 border-r-[0.5em] border-r-foreground")} style={wait(ms + 350)} />
     </span>
   </span>
-);
-
-export const End = ({ children, on, className }: { children: ReactNode; on?: boolean; className?: string }) => (
-  <span className={cn(BOXED, "shrink-0 text-center font-semibold", on && "border-[1.5px] border-foreground bg-accent", className)}>{children}</span>
 );
 
 /** The two ends of a call. A request goes right and a reply goes left. With `there` false, the provider keeps its room. */

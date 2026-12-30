@@ -1,9 +1,9 @@
 import { CheckIcon, DatabaseIcon, MailIcon, SendIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End } from "./api-parts";
 import { ASKS } from "./inject.data";
 import { Small } from "./json-parts";
+import { End } from "./parts";
 import { type Mark, Marked } from "./reply-parts";
 import { now, range, wait } from "./shapes";
 import { Arrow, MONO, type Sign, SignIcon } from "./tool-parts";

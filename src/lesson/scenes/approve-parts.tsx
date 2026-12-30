@@ -2,8 +2,8 @@ import { CreditCardIcon, DatabaseIcon, UserIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { whole } from "@/components/rich-text";
 import { cn } from "@/lib/utils";
-import { End, Line } from "./api-parts";
-import { Down } from "./parts";
+import { Line } from "./api-parts";
+import { Down, End } from "./parts";
 import { Mark, now, wait } from "./shapes";
 import { type Sign, SignIcon } from "./tool-parts";
 

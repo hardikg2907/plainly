@@ -1,8 +1,8 @@
 import { CheckIcon, CircleHelpIcon, DatabaseIcon, UserIcon, XIcon } from "lucide-react";
 import { type CSSProperties, Fragment, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End } from "./api-parts";
 import { Col } from "./json-parts";
+import { End } from "./parts";
 import { now, range, wait } from "./shapes";
 
 // What the lessons on agents draw: a customer who is logged in, a tool call, its result, a list of tools, and the round between your code and the model.
@@ -188,3 +188,6 @@ export const Shop = ({ rows, sign, className }: { rows: [string, ReactNode][]; s
     {rows.map(([name, value], i) => <p key={i} className="flex gap-[0.4em]"><span className="text-muted-foreground">{name}:</span><span className={cn("min-w-0 flex-1", i === rows.length - 1 && "font-semibold")}>{value}</span>{sign && i === rows.length - 1 ? <SignIcon sign={sign} /> : null}</p>)}
   </div>
 );
+
+/** A thing that is missing, or not known. */
+export const Dashed = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("rounded-md border-[1.5px] border-dashed border-foreground px-[0.7em] py-[0.25em] font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;

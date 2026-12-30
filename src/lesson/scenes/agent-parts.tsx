@@ -1,8 +1,8 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End } from "./api-parts";
 import { line } from "./call-line";
 import { XIcon } from "lucide-react";
+import { End } from "./parts";
 import { now, wait } from "./shapes";
 import { Arrow, Count, DatabaseBox, MONO } from "./tool-parts";
 
