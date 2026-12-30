@@ -168,6 +168,11 @@ def for_build(kept):
 kept = read_raw() if (FOLDER / "agentic/raw").exists() else json.loads(RUNS.read_text(encoding="utf-8"))
 RUNS.write_text(json.dumps(kept, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 shown = count(kept)
-SHOWN.write_text(json.dumps({k: v for k, v in shown.items() if k not in ("more", "found")}, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+# The page of the lesson loads this file, so it holds only the ways and the counts that stand there. The print below has all of them.
+IN_LESSON = ("given", "fixed3", "fixed20", "agent", "thinking", "sentence")
+site = {k: v for k, v in shown.items() if k not in ("more", "found")}
+site["table"] = {way: {kind: {k: v for k, v in counts.items() if k in ("right", "runs", "seconds")} for kind, counts in shown["table"][way].items()} for way in IN_LESSON}
+site["pages"] = {name: text for name, text in shown["pages"].items() if name != "errors-15"}
+SHOWN.write_text(json.dumps(site, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
 BUILD.write_text(json.dumps(for_build(kept), separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
 print(json.dumps({k: v for k, v in shown.items() if k not in ("picks", "pages")}, indent=1))

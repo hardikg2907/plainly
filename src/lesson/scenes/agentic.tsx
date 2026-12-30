@@ -80,7 +80,7 @@ export function AgenticProblem({ at }: { at: number }) {
   );
   if (at === 7) return (
     <Stay tall="20em" className="!gap-[0.35em]">
-      <Counts title="right answers, by what stands in the prompt" rows={[{ label: "the best 3 pages", value: RIGHT[0], all: ASKED }, { label: "the best 20 pages", value: RIGHT[1], all: ASKED, lit: true }, { label: "only the two right pages", value: RIGHT[2], all: ASKED }]} />
+      <Counts title={`right answers, ${ASKED} questions that need two pages`} rows={[{ label: "with the best 3 pages", value: RIGHT[0], all: ASKED }, { label: "with the best 20 pages", value: RIGHT[1], all: ASKED, lit: true }, { label: "with only the two right pages", value: RIGHT[2], all: ASKED }]} />
       <Answer label="Ben’s answer with the best 20 pages" text={NORD.fixed20} marks={[{ find: "154 kg", tone: "bad" }]} />
       <Page page={PAGES["spring-g-14"]} tag="where 154 kg stands" marks={[{ find: "154 kg", tone: "here" }]} />
       <Small>{OFF}</Small>
@@ -92,7 +92,7 @@ export function AgenticProblem({ at }: { at: number }) {
         <Mine />
         <p className="t-small py-[0.2em] text-left font-semibold"><span aria-hidden="true">↓ </span>“Nord” stands in the question</p>
         <Page page={PAGES["chair-nord"]} tag="page 1" marks={[{ find: "G-72", tone: "here" }]} />
-        <p className="t-small py-[0.2em] text-left font-semibold"><span aria-hidden="true">↓ </span>“G-72” stands only on page 1</p>
+        <p className="t-small py-[0.2em] text-left font-semibold"><span aria-hidden="true">↓ </span>“G-72” stands on page 1, not in the question</p>
         <Page page={PAGES["spring-g-72"]} tag="page 2" />
         <span role="img" aria-label="There is no way from the question straight to page 2." className="absolute top-[0.9em] right-[0.9em] bottom-[2em] w-[1.6em] rounded-r-lg border-y-[1.5px] border-r-[1.5px] border-dashed border-foreground" />
         <span {...now(true)} className={cn("sc-stamp absolute top-1/2 right-[0.15em] grid size-[1.6em] place-items-center rounded-full bg-background text-bad")} style={wait(600)}><XIcon aria-hidden="true" strokeWidth={3} className="size-[1.4em]" /></span>
