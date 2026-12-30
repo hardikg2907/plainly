@@ -1,26 +1,88 @@
 import { CheckIcon, DatabaseIcon, TriangleAlertIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
+import { Json } from "./api-parts";
 import { line } from "./call-line";
 import { C, Card, Col, Lines, marked, Small } from "./json-parts";
 import { Down } from "./parts";
 import { Message, ModelReply } from "./reply-parts";
-import { now, range, Title, wait } from "./shapes";
-import { Big, CallLine, Chat, dated, MONO, type Move, NoAnswer, ResultLine, Round, SignIcon, Stage, Stay, ToolList } from "./tool-parts";
-import { ATONCE, DEFINITIONS, GET_ORDER, HAND, INVENTED, LISTED, ORDERS, REQUESTS, RUNS, SENTENCE, SETS, TOKENS } from "./tools.data";
+import { Mark, now, range, Title, wait } from "./shapes";
+import { Big, CallLine, Chat, dated, Login, MONO, type Move, NoAnswer, ResultLine, Round, SignIcon, Stage, Stay, ToolList } from "./tool-parts";
+import { ATONCE, DEFINITIONS, GET_ORDER, HAND, INVENTED, LISTED, ORDERS, OWN, REQUESTS, RUNS, SENTENCE, SETS, TOKENS } from "./tools.data";
 
 const BAD = RUNS.open.calls[0]!;
-const Settings = () => <Small>thinking off, temperature 0</Small>;
+const OFF = "thinking off, temperature 0";
+const Settings = () => <Small>{OFF}</Small>;
+
+const NONE = RUNS.checked.calls[0]!.result;
+
+/* ---------- the result ---------- */
+/** Who reads a text, one after the other. */
+const Path = ({ stops, last }: { stops: string[]; last?: boolean }) => <p className="t-small mt-[0.4em] flex flex-wrap items-center gap-[0.35em]">{stops.map((s, i) => <span key={s} className="sc-in flex items-center gap-[0.35em]" style={wait(i * 200)}>{i ? <span aria-hidden="true">→</span> : null}<span className={cn("rounded border bg-card px-[0.4em]", last && i === stops.length - 1 && "border-[1.5px] border-foreground bg-accent font-semibold")}>{s}</span></span>)}</p>;
+export function ToolsResult({ at }: { at: number }) {
+  if (at === 0) return (
+    <Stay tall="17em">
+      <Stage way="right" label="request 2" />
+      <div className="flex w-full flex-col gap-[0.35em]">
+        <Message>{RUNS.checked.message}</Message>
+        <CallLine {...BAD} className="self-end" />
+        <p className="t-small w-full rounded-md border-[1.5px] border-dashed border-foreground py-[0.3em] text-center font-semibold">no result</p>
+      </div>
+      <Card tag="the reply" className="sc-in border-bad"><p className="font-semibold text-bad">status 400</p><p className={MONO}>`tool_use` ids were found without `tool_result` blocks immediately after ...</p></Card>
+    </Stay>
+  );
+  if (at === 1) return <Stay tall="17em"><Stage way="right" label="result" /><Json indent title="the tool result" fields={[{ name: "type", value: '"tool_result"' }, { name: "tool_use_id", value: '"toolu_01"' }, { name: "content", value: `"${NONE}"`, lit: true }, { name: "is_error", value: "true", lit: true }]} /></Stay>;
+  if (at === 2 || at === 3) return (
+    <Col>
+      <Card tag="the lesson on structured output"><p>“this order is from <b className="font-semibold">another customer</b>”</p>{at === 3 ? <Path stops={["check", "your code"]} /> : null}</Card>
+      <Card tag="here" on={at === 2}><p>“There is <b className="font-semibold">no order</b> D-48213 for this customer.”</p>{at === 3 ? <Path stops={["check", "your code", "model", "customer"]} last /> : null}</Card>
+    </Col>
+  );
+  if (at === 4) return (
+    <Col>
+      <Login name="Eva" className="self-start" />
+      {([["D-48213", "Ana’s order"], ["D-12345", "nobody has it"]] as const).map(([order, whose], i) => <div key={order} className="sc-in flex w-full items-center justify-between gap-[0.5em]" style={wait(i * 200)}><CallLine tool="get_order" input={{ order }} /><Small>{whose}</Small></div>)}
+      <Down />
+      <Card on><p>“There is no order ... for this customer.”</p></Card>
+    </Col>
+  );
+  if (at === 5) {
+    const o = ORDERS["D-73588"], keep = ["order", "items", "status", "day"];
+    const row: Record<string, ReactNode> = { order: "D-73588", items: o.items, status: o.status, day: o.day, total: `${o.total} €`, address: o.address };
+    return (
+      <Col className="!gap-[0.4em]">
+        <div className="grid w-full gap-[0.15em] text-left">
+          {Object.entries(row).map(([name, value]) => <p key={name} className={cn("t-small grid grid-cols-[5em_1fr_auto] items-center rounded border px-[0.6em] py-[0.08em]", keep.includes(name) ? "border-[1.5px] border-foreground bg-accent font-semibold" : "border-dashed border-muted-foreground bg-card text-muted-foreground")}><span>{name}</span><span>{value}</span>{keep.includes(name) ? null : <span>stays out</span>}</p>)}
+        </div>
+        <Down />
+        <Card tag="the result"><p className={MONO}>{dated(OWN.result)}</p></Card>
+      </Col>
+    );
+  }
+  return (
+    <Col>
+      <Card tag={`Say this is the row: ${TOKENS.row.fields} fields`}>
+        <p className={cn(MONO, "leading-snug")}>{'{"id": 9912834, ..., "order": "D-73588", ..., '}<Mark>"payment_reference"</Mark>{': "pay_8Hk2Jd0qLm", ..., '}<Mark>"risk_score"</Mark>{": 0.02, ...}"}</p>
+      </Card>
+      <div className="w-full text-left">
+        {([[`${TOKENS.row.fields} fields`, TOKENS.row.all], ["4 fields", TOKENS.row.four]] as const).map(([name, value], i) => (
+          <div key={name} className="mb-[0.4em]"><p className="t-small flex justify-between"><span>{name}</span><b className="font-semibold">{value} tokens</b></p><span aria-hidden="true" className={cn("sc-bar block h-[1.2em] rounded-[2px]", i ? "bg-foreground" : "bg-foreground/35")} style={{ width: `${(100 * value) / TOKENS.row.all}%`, ...wait(i * 250) }} /></div>
+        ))}
+      </div>
+    </Col>
+  );
+}
 
 /* ---------- fewer guesses ---------- */
 const TRIED = [["our first prompt", SETS.bare], ["without “do it at once”", SETS.noact], ["with “never guess”", SETS.sentence], ["with thinking on", SETS.thinking], ["with my_orders", SETS.list]] as const;
-/** One row for each thing that we tried, always in the same order. */
-const Guesses = ({ upTo }: { upTo: number }) => (
+/** One row for each thing that we tried, always in the same order. The rows to come have their room already, so nothing moves. */
+const Guesses = ({ upTo, settings }: { upTo: number; settings: string }) => (
   <div className="w-full text-left">
     <p className="t-small mb-[0.3em] text-muted-foreground">requests with a number that nobody gave, of {REQUESTS}</p>
     <ul className="grid gap-[0.3em]">
-      {TRIED.slice(0, upTo).map(([name, set], i) => {
+      {TRIED.map(([name, set], i) => {
         const lit = i === upTo - 1 && i > 0;
+        if (i >= upTo) return <li key={name} aria-hidden="true" className="t-small invisible"><span className="block">{name}</span></li>;
         return (
           <li key={name} {...now(lit)} className={cn("t-small grid grid-cols-[11.5em_1fr_1.6em] items-center gap-[0.5em]", lit && "sc-in font-semibold")}>
             <span>{name}</span>
@@ -30,38 +92,38 @@ const Guesses = ({ upTo }: { upTo: number }) => (
         );
       })}
     </ul>
+    <Small className="mt-[0.3em] text-center">{settings}</Small>
   </div>
 );
 
 export function ToolsList({ at }: { at: number }) {
   if (at === 0) return (
-    <Col>
+    <Stay tall="22.4em">
+      <Guesses upTo={1} settings={OFF} />
       <Chat name="Eva"><Message>{RUNS.open.message}</Message><NoAnswer /></Chat>
       <div className="flex w-full items-center gap-[0.5em]"><CallLine {...BAD} /><SignIcon sign="bad" /><span className="t-small">owner check</span></div>
-      <Guesses upTo={1} />
-    </Col>
+    </Stay>
   );
   if (at <= 3) return (
-    <Col>
+    <Stay tall="22.4em">
+      <Guesses upTo={at + 1} settings={at === 3 ? "temperature 0" : OFF} />
       {at === 1 ? <Card tag="our system prompt, without this sentence"><p className="t-small line-through">“{ATONCE}”</p></Card> : at === 2 ? <Card tag="our system prompt, with one more sentence" on><p className="t-small font-semibold">“{SENTENCE}”</p></Card> : <Card tag="our first prompt"><p>thinking: <b className="font-semibold">on</b></p></Card>}
-      <Guesses upTo={at + 1} />
-      <Small>{at === 3 ? "temperature 0" : "thinking off, temperature 0"}</Small>
-    </Col>
+    </Stay>
   );
   if (at === 4) return (
-    <Col>
+    <Stay tall="22.4em">
+      <Guesses upTo={4} settings="temperature 0" />
       <ToolList title="the tools" tools={[{ name: "my_orders", text: "List all orders of the customer who is logged in: number, items, status.", on: true }, { name: "get_order", text: GET_ORDER.description }, { name: "...", text: "and five more" }]} />
       <div className="flex w-full flex-wrap items-center gap-[0.6em]"><CallLine tool="my_orders" /><Small>no value, nothing to invent</Small></div>
-    </Col>
+    </Stay>
   );
   if (at === 5) return (
-    <Col className="!gap-[0.5em]">
-      <Guesses upTo={5} />
-      <Chat name="Eva"><Message>{RUNS.listed.message}</Message>
-        <div className="grid gap-[0.2em]">{RUNS.listed.calls.map((c) => <CallLine key={c.tool} {...c} className="!py-[0.1em]" />)}</div>
-        <ModelReply text={`${LISTED} ...`} label="reply" />
-      </Chat>
-    </Col>
+    <Stay tall="22.4em" className="!gap-[0.45em]">
+      <Guesses upTo={5} settings={`our first prompt, ${OFF}`} />
+      <Chat name="Eva"><Message>{RUNS.listed.message}</Message><ModelReply text={`${LISTED} ...`} ms={500} /></Chat>
+      <Small className="-mb-[0.2em] self-start max-[899px]:hidden">the calls before this reply</Small>
+      <div className="flex w-full flex-wrap gap-[0.4em]">{RUNS.listed.calls.map((c, i) => <CallLine key={c.tool} {...c} ms={i * 200} />)}</div>
+    </Stay>
   );
   return (
     <Big>
@@ -116,17 +178,17 @@ const WAY: Move[] = [
   { kind: "reply", text: "the answer" },
 ];
 /** After each run, everything goes to the model again. */
-const ALL: Move[] = [WAY[0]!, WAY[1]!, WAY[2]!, { kind: "ask", text: "+ result" }, WAY[3]!, WAY[4]!, { kind: "ask", text: "+ result" }, WAY[5]!];
+const ALL: Move[] = [WAY[0]!, WAY[1]!, WAY[2]!, { kind: "ask", text: "everything + result" }, WAY[3]!, WAY[4]!, { kind: "ask", text: "everything + result" }, WAY[5]!];
 /** How many steps stand there at each thought, and which of them are new. */
 const SEEN = [1, 2, 4, 5, 7, 8, 8], NEW = [[0], [1], [2, 3], [4], [5, 6], [7], []];
 export function ToolsWhole({ at }: { at: number }) {
   return (
-    <div className="mx-auto grid min-h-[40vh] w-full max-w-[52em] content-start items-start gap-[0.6em] min-[900px]:min-h-[min(21em,62vh)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em] min-[900px]:text-[1.1em]">
+    <div data-stay className="mx-auto grid min-h-[40vh] w-full max-w-[52em] content-start items-start gap-[0.6em] min-[900px]:min-h-[min(21em,62vh)] min-[900px]:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] min-[900px]:gap-[2em] min-[900px]:text-[1.1em]">
       <div className="grid gap-[0.6em]">
         <Chat name="Ben" className={cn(at === 6 && "max-[899px]:hidden")}><Message>{RUNS.ben.message}</Message>{at >= 5 ? <ModelReply text={RUNS.ben.answer} ms={at === 5 ? 300 : undefined} /> : null}</Chat>
-        {at === 6 ? <p className="sc-in text-center font-semibold">3 calls to the model, 2 runs of your code</p> : at === 5 ? <Settings /> : null}
+        {at === 6 ? <p className="sc-in text-center font-semibold max-[899px]:pt-[2.9em]">3 calls to the model, 2 runs of your code</p> : at === 5 ? <Settings /> : null}
       </div>
-      <Round fold={at === 5 ? 4 : 0} moves={ALL.slice(0, SEEN[at]).map((m, i) => ({ ...m, on: NEW[at]!.includes(i) }))} />
+      <Round fold={at === 5 ? 4 : 0} moves={ALL.slice(0, SEEN[at]).map((m, i) => ({ ...m, on: at === 6 ? m.kind === "run" : NEW[at]!.includes(i), count: at === 6 && m.kind === "ask" ? ALL.slice(0, i + 1).filter((a) => a.kind === "ask").length : undefined }))} />
     </div>
   );
 }
@@ -202,12 +264,12 @@ export function ToolsHand({ at }: { at: number }) {
       <ToolList title="input tokens, in each call" tools={DEFINITIONS.map((d) => ({ name: d.name, on: false, side: <span className="t-small">{d.name === "get_order" ? <b className="font-semibold">used, and read</b> : "read"}</span> }))} />
     </Col>
   );
-  if (at === 1) return <Big><Blocks label={<><span>one call: {SEVEN} definitions</span><b className="font-semibold">{n(SEVEN * EACH)} tokens</b></>} /></Big>;
+  if (at === 1) return <Stay tall="10em"><Blocks label={<><span>one call: {SEVEN} definitions</span><b className="font-semibold">{n(SEVEN * EACH)} tokens</b></>} /></Stay>;
   if (at === 2) return (
-    <Big>
+    <Stay tall="10em">
       {range(CALLS).map((i) => <Blocks key={i} label={<><span>call {i + 1}</span><b className="font-semibold">{n(SEVEN * EACH)}</b></>} />)}
       <p className="sc-in self-end border-t-[2px] border-foreground pt-[0.2em] font-semibold" style={wait(500)}>{n(SEVEN * EACH * CALLS)} tokens</p>
-    </Big>
+    </Stay>
   );
   if (at === 3) {
     const rows = [["one call, by hand", SEVEN * EACH], ["one call, our count", TOKENS.seven], ["two calls, by hand", SEVEN * EACH * CALLS], ["two calls, our count", TOKENS.seven * CALLS]] as const;
@@ -221,10 +283,9 @@ export function ToolsHand({ at }: { at: number }) {
   }
   return (
     <Big>
-      <div className="flex w-full items-start justify-center gap-[0.5em] text-center">
-        {([["tools", SEVEN], ["×"], ["tokens of one definition", EACH], ["×"], ["calls", CALLS]] as const).map(([name, value], i) => (value === undefined ? <span key={i} className="pt-[0.1em] text-[1.6em] leading-tight">{name}</span> : <span key={name} className="sc-in max-w-[7em]" style={wait(i * 100)}><b className="block text-[1.6em] leading-tight font-semibold tabular-nums">{value}</b><span className="t-small">{name}</span></span>))}
+      <div className="flex w-full items-start justify-center gap-[0.4em] text-center">
+        {([["tools", SEVEN], ["×"], ["tokens of one definition", EACH], ["×"], ["calls", CALLS], ["="], ["tokens", n(SEVEN * EACH * CALLS)]] as const).map(([name, value], i) => (value === undefined ? <span key={i} className="text-[1.5em] leading-tight">{name}</span> : <span key={name} className="sc-in max-w-[5.2em]" style={wait(i * 100)}><b className="block text-[1.5em] leading-tight font-semibold tabular-nums">{value}</b><span className="t-small block leading-tight">{name}</span></span>))}
       </div>
-      <p className="sc-in text-[1.6em] font-semibold tabular-nums" style={wait(600)}>= {n(SEVEN * EACH * CALLS)}</p>
     </Big>
   );
 }
@@ -244,8 +305,8 @@ export function ToolsMany({ at }: { at: number }) {
   if (at === 1) return (
     <Col>
       <Card tag="the wrong tool">
-        <Message>“{RUNS.open.message} D-73588”</Message>
-        <div className="mt-[0.4em]"><ToolList title="say it picks find_order" tools={[{ name: "get_order", text: "Reads an order" }, { name: "find_order", text: "Finds an order", sign: "bad" }]} /></div>
+        <Message>{OWN.message}</Message>
+        <div className="mt-[0.4em]"><ToolList title={<>say it picks <C>find_order</C></>} tools={[{ name: "get_order", text: "Reads an order" }, { name: "find_order", text: "Finds an order", sign: "bad" }]} /></div>
       </Card>
       <Card tag="a wrong value, for Eva" className="sc-in"><CallLine tool="get_order" input={{ order: "D-48213" }} lit={["order"]} sign="bad" /></Card>
     </Col>
@@ -292,15 +353,19 @@ export function ToolsMany({ at }: { at: number }) {
 /* ---------- the form ---------- */
 export function ToolsForm({ at }: { at: number }) {
   return (
-    <Big>
-      <Card tag={<>the description of <C>order</C></>} on={at === 0}><p>“{marked(NUMBER, "five digits")}”</p></Card>
+    <Stay tall="16em">
+      <Card tag={<>the definition of <C>get_order</C></>}>
+        <pre className={cn(MONO, "whitespace-pre-wrap text-muted-foreground")}>{`{ "name": "get_order", ...\n  "properties": { "order": {\n    "type": "string",`}</pre>
+        <p {...now(at === 0)} className={cn(MONO, "my-[0.15em] ml-[2ch] rounded border-[1.5px] border-foreground bg-accent px-[0.4em]")}>"description": "{marked(NUMBER, "five digits")}"</p>
+        <pre className={cn(MONO, "text-muted-foreground")}>{"  } } ... }"}</pre>
+      </Card>
       {at ? (
         <>
           <Down />
           <div className="sc-in flex w-full flex-col items-center gap-[0.3em]" {...now(true)}><CallLine tool="get_order" input={{ order: "D-?" }} on /><p className="font-semibold">{SETS.bare.invented} times</p></div>
         </>
       ) : null}
-    </Big>
+    </Stay>
   );
 }
 
@@ -315,7 +380,7 @@ export function ToolsStrict({ at }: { at: number }) {
       </Card>
     </Col>
   );
-  if (at === 1) return <Col><Lines tag="our schema" lines={[{ text: '"order": {' }, { text: '"type": "string"', indent: 1, lit: true }, { text: "}" }]} /><Down /><div className="w-full text-left"><Row value={INVENTED[0]!} note="is a text" sign="ok" ms={200} /></div></Col>;
+  if (at === 1) return <Col><Lines tag="our schema" lines={[{ text: '"order": {' }, { text: '"type": "string",', indent: 1, lit: true }, { text: "...", indent: 1 }, { text: "}" }]} /><Down /><div className="w-full text-left"><Row value={INVENTED[0]!} note="is a text" sign="ok" ms={200} /></div></Col>;
   return (
     <Col>
       <div className="grid w-full gap-[0.7em] text-left">
@@ -329,28 +394,28 @@ export function ToolsStrict({ at }: { at: number }) {
 
 /* ---------- two calls ---------- */
 const Bar = ({ tool, from, to, ms = 0 }: { tool: string; from: number; to: number; ms?: number }) => <span className="sc-bar t-small absolute inset-y-0 flex items-center justify-center rounded-[3px] border-[1.5px] border-foreground bg-accent" style={{ left: `${from}%`, width: `${to - from}%`, ...wait(ms) }}><C>{tool}</C></span>;
+/** The part above the row has one height on both screens, so the row stays in its place. */
+const TOP = "min-h-[5.9em] w-full";
 const TWO = [["toolu_01", "D-36914"], ["toolu_02", "D-74258"]] as const;
 export function ToolsParallel({ at }: { at: number }) {
   if (at === 0) return (
-    <Col>
-      <Chat name="Ben"><Message>Say “Where are my desk and my mouse?”</Message></Chat>
+    <Stay tall="17em">
+      <div className={TOP}><Chat name="Ben"><Message>Say “Where are my desk and my mouse?”</Message></Chat></div>
       <Stage way="left" label="one reply" />
       <div className="grid gap-[0.4em] self-end">{TWO.map(([id, order], i) => <CallLine key={id} id={id} tool="get_order" input={{ order }} on ms={i * 200} />)}</div>
-    </Col>
+    </Stay>
   );
   if (at === 1) return (
-    <Col>
-      <Stage way="right" label="one message" />
-      <div className="grid w-full gap-[0.8em]">
-        {TWO.map(([id, order], i) => (
-          <div key={id} className="sc-in rounded-lg border bg-card px-[0.7em] py-[0.45em] text-left" style={wait(i * 200)}>
-            <div className="flex flex-wrap items-center gap-x-[0.6em] gap-y-[0.2em]"><span className="rounded border-[1.5px] border-foreground bg-accent px-[0.4em]"><C>{id}</C></span><CallLine tool="get_order" input={{ order }} className="!border-0 !p-0" /></div>
-            <div className="mt-[0.3em] flex flex-wrap items-center gap-x-[0.6em] gap-y-[0.2em]"><span className="rounded border-[1.5px] border-foreground bg-accent px-[0.4em]"><C>{id}</C></span><ResultLine className="!border-0 !p-0">{ORDERS[order].status}, {ORDERS[order].day}</ResultLine></div>
-          </div>
-        ))}
+    <Stay tall="17em">
+      <div className={cn(TOP, "flex flex-col items-end gap-[0.25em]")}>
+        <Small>from the reply before</Small>
+        {TWO.map(([id, order]) => <CallLine key={id} old id={id} tool="get_order" input={{ order }} />)}
       </div>
-      <Small>the same id at the call and at its result</Small>
-    </Col>
+      <Stage way="right" label="one message" />
+      <Card tag="your message">
+        <div className="mt-[0.2em] grid gap-[0.35em]">{TWO.map(([id, order], i) => <ResultLine key={id} id={id} on ms={300 + i * 200} className="w-full">{ORDERS[order].status}, {ORDERS[order].day}</ResultLine>)}</div>
+      </Card>
+    </Stay>
   );
   return (
     <Col>
