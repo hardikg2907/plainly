@@ -27,15 +27,18 @@ export const cameBack = () => arriveAt !== null;
 /** Where the page on its way in starts: at the top, or after Back at the old place. */
 export const startAt = () => arriveAt ?? 0;
 
-export function go(to: string) {
+/** With `over`, the page takes the place of this one, so Back skips it. */
+export function go(to: string, over = false) {
   if (now(to) === path()) return;
   // From here on the app sets the scroll itself. The browser would move the old page before the new one is there.
   history.scrollRestoration = "manual";
   const from = entry()?.key ?? here;
-  left.set(from, scrollY);
-  history.replaceState({ key: from, y: scrollY } satisfies Entry, "");
+  if (!over) {
+    left.set(from, scrollY);
+    history.replaceState({ key: from, y: scrollY } satisfies Entry, "");
+  }
   here = crypto.randomUUID?.() ?? `${Date.now()}`;
-  history.pushState({ key: here } satisfies Entry, "", now(to));
+  history[over ? "replaceState" : "pushState"]({ key: here } satisfies Entry, "", now(to));
   arriveAt = null;
   moved();
 }

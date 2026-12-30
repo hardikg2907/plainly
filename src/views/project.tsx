@@ -1,10 +1,12 @@
 import { CircleCheckIcon } from "lucide-react";
 import { Tabs } from "radix-ui";
 import { type ReactNode, useId } from "react";
+import { useAccount } from "@/account/state";
 import { Example } from "@/build/example";
 import { Pack, PACKS } from "@/build/pack";
 import { Meter } from "@/build/meter";
 import { useChecklist } from "@/build/progress";
+import { ProjectLink } from "@/build/project-link";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { PractiseLinks } from "@/components/practise-links";
@@ -15,6 +17,7 @@ import { CHAPTER_LIST, HIDDEN_LESSONS, LESSON_LIST, PROJECT_LIST } from "@/conte
 import { PROJECTS, projectOf } from "@/content/projects";
 import type { Project as ProjectData } from "@/content/types";
 import { interviewPrompt } from "@/lib/ask";
+import { LOGIN } from "@/lib/login";
 import { plain } from "@/lib/markup";
 import { saveFailed, toggleProject, useSelect } from "@/lib/store";
 
@@ -49,8 +52,9 @@ function Lines({ items }: { items: string[] }) {
 function Checklist({ project }: { project: ProjectData }) {
   const { ticked, done, of, all } = useChecklist(project);
   const id = useId();
+  const kind = LOGIN ? useAccount()?.kind : undefined;
   return (
-    <Part title="Must have" intro="Tick each one when it works. Your ticks are saved in this browser.">
+    <Part title="Must have" intro={`Tick each one when it works. Your ticks are saved in ${kind === "saved" || kind === "saving" ? "your account" : "this browser"}.`}>
       <Meter done={done} of={of} />
       <ul className="mt-4 overflow-hidden rounded-[0.625rem] border">
         {project.must.map((m, i) => (
@@ -135,7 +139,10 @@ export default function Project({ id }: { id: string }) {
       </div>
       {pack ? <Pack data={pack} /> : null}
       <div className={pair}>
-        <Checklist project={project} />
+        <div className="flex flex-col gap-11">
+          <Checklist project={project} />
+          <ProjectLink key={project.id} project={project.id} />
+        </div>
         <Part title="Go further" intro="Only when the must-haves work."><Lines items={project.more} /></Part>
       </div>
       <div className={pair}>

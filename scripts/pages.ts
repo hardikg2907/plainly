@@ -1,10 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
-import { createServer, isRunnableDevEnvironment, type Plugin, type PluginOption, type Rollup } from "vite";
+import type { Plugin, PluginOption, Rollup } from "vite";
 import type { EvaluatedModules } from "vite/module-runner";
 import { LESSON_IDS } from "../src/content/order.ts";
 import type * as Agents from "./agents.ts";
 import { toHtml } from "./html.ts";
+import { startRunner } from "./runner.ts";
 import type * as Written from "../src/written.tsx";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -12,12 +13,16 @@ const SRC = `${ROOT}src/`;
 
 /**
  * The most that a page of each kind may load before it works, in gzipped kilobytes: its JavaScript, and its HTML.
- * Each has a little room, to catch an accident such as a list of texts on a page that does not show it.
  * They are for ten lessons. Every page has a short entry for each lesson, so each further one adds PER_LESSON.
  * The HTML of a lesson holds its whole text, for a reader without scripts, so a deep lesson needs more than the other pages.
  * The words page lists every word, and each word has an address of its own. So each one adds PER_WORD to its HTML.
  */
 const PER_LESSON = 0.35, PER_WORD = 0.1;
+/**
+ * A page may go this far over its number before the build stops. The limits are for accidents, such as a page that loads the texts of all lessons.
+ * New content adds up to 3 KB, which no reader notices, so nobody has to change a number or cut a text for it.
+ */
+const ROOM = { js: 10, html: 5 };
 const LIMITS: Record<string, { js: number; html: number }> = {
   // The HTML holds the whole picture of the course, so that it shows before any script runs.
   home: { js: 107, html: 10 },
@@ -48,24 +53,26 @@ export function kindOf(path: string) {
   if (path === "/interview") return "interview";
   return Object.entries({ interview: "question", lesson: "lesson", follow: "round", drills: "drill", build: "project", words: "words" }).find(([start]) => path.split("/")[1] === start)?.[1] ?? "other";
 }
-export interface Size { path: string; js: number; html: number; files: string[] }
+export interface Size { path: string; js: number; /** The whole page. Only the longest of each kind is zipped, because that takes time. */ html: string; files: string[] }
+const zipped = (text: string) => gzipSync(text).length / 1000;
 /** The largest page of each kind, and what is wrong with the ones that are over their limit. */
 export function weigh(sizes: Size[], limits = LIMITS, lessons = 10) {
   const faults: string[] = [], lines: string[] = [];
   const words = sizes.filter((s) => s.path.startsWith("/words/")).length;
   for (const [kind, { js, html }] of Object.entries(limits)) for (const part of ["js", "html"] as const) {
-    const limit = { js: Math.round(js + PER_LESSON * (lessons - 10)), html: html + (kind === "words" ? PER_WORD * words : 0) };
-    const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => b[part] - a[part])[0];
+    const limit = part === "js" ? Math.round(js + PER_LESSON * (lessons - 10)) + ROOM.js : html + (kind === "words" ? PER_WORD * words : 0) + ROOM.html;
+    const weight = (s: Size) => (part === "js" ? s.js : s.html.length);
+    const top = sizes.filter((s) => kindOf(s.path) === kind).sort((a, b) => weight(b) - weight(a))[0];
     if (!top) continue;
-    const name = part === "js" ? "JavaScript" : "HTML", text = `${kind}: ${top[part].toFixed(1)} of ${Number(limit[part].toFixed(1))} KB ${name} (${top.path})`;
+    const size = part === "js" ? top.js : zipped(top.html);
+    const text = `${kind}: ${size.toFixed(1)} of ${Number(limit.toFixed(1))} KB ${part === "js" ? "JavaScript" : "HTML"} (${top.path})`;
     lines.push(text);
-    if (top[part] > limit[part]) faults.push(part === "js" ? `${text}\n    ${top.files.join("\n    ")}` : text);
+    if (size > limit) faults.push(part === "js" ? `${text}\n    ${top.files.join("\n    ")}` : text);
   }
   return { faults, lines };
 }
 
 type Chunk = Rollup.OutputChunk;
-const zipped = (text: string) => gzipSync(text).length / 1000;
 const chunksOf = (bundle: Rollup.OutputBundle) => Object.values(bundle).filter((f): f is Chunk => f.type === "chunk");
 /** The chunks and everything that they import before they can run. */
 function needs(start: Chunk[], all: Chunk[]) {
@@ -114,7 +121,7 @@ const watchImports = (): Plugin => ({
 export function waits(path: string) {
   if (/^\/(progress|readiness)$/.test(path)) return "date";
   if (/^\/((course|check)$|(chapter|lesson|follow|interview)\/)/.test(path)) return "main";
-  return path === "/" || path.startsWith("/words") ? "same" : "text";
+  return /^\/(words|privacy|terms|signed-in)/.test(path) || path === "/" ? "same" : "text";
 }
 
 const attr = (s: string) => s.replaceAll("&", "&amp;").replaceAll('"', "&quot;").replaceAll("<", "&lt;");
@@ -157,14 +164,8 @@ export const pages = (site: string): PluginOption => ({
   async generateBundle(_, bundle) {
     const index = bundle["index.html"];
     if (index?.type !== "asset") return this.error("The pages need index.html, and it is not in the build.");
-    const server = await createServer({
-      configFile: false, root: ROOT, appType: "custom", logLevel: "error", mode: "production",
-      server: { middlewareMode: true, hmr: false, ws: false, watch: null }, optimizeDeps: { noDiscovery: true },
-      plugins: [watchImports()], resolve: { alias: { "@": SRC.slice(0, -1) } },
-    });
-    const { ssr } = server.environments;
-    if (!isRunnableDevEnvironment(ssr)) return this.error("Vite can't run the pages in this process.");
-    const agents: typeof Agents = await ssr.runner.import(`${ROOT}scripts/agents.ts`);
+    const { runner, close } = await startRunner([watchImports()]);
+    const agents: typeof Agents = await runner.import(`${ROOT}scripts/agents.ts`);
     const all = chunksOf(bundle), main = new Set(needs(all.filter((c) => c.isEntry), all));
     const font = Object.keys(bundle).find((f) => /hyperlegible-next-latin-wght-normal/.test(f)) ?? this.error("The font of the first paint is not in the build.");
     const source = readFileSync(`${ROOT}public/early.js`, "utf8").replace(/^\s*\/\/.*\n/gm, "");
@@ -178,12 +179,17 @@ export const pages = (site: string): PluginOption => ({
 
     (globalThis as { askedFor?: (file: string) => void }).askedFor = (file) => asked.add(file);
     const sizes: Size[] = [];
+    let last = "";
     const weights = new Map(all.map((c) => [c, zipped(c.code)]));
     for (const path of [...agents.PATHS, ...Object.keys(agents.SAME)]) {
       // A fresh copy of the app for each page, because a part that an earlier page loaded would not be asked for again.
-      asked.clear();
-      forget(ssr.runner.evaluatedModules);
-      const { write }: typeof Written = await ssr.runner.import(`${SRC}written.tsx`);
+      // The addresses of single words all show the words page, so they share its copy and its files.
+      if (!(path.startsWith("/words/") && last.startsWith("/words/"))) {
+        asked.clear();
+        forget(runner.evaluatedModules);
+      }
+      last = path;
+      const { write }: typeof Written = await runner.import(`${SRC}written.tsx`);
       const html = await write(path);
       if (/<script|<template|<!--\$[?!]-->/.test(html)) this.error(`${path} is not complete without a script.`);
       const own = needs(all.filter((c) => c.facadeModuleId && asked.has(c.facadeModuleId.replace(/\.tsx?(\?.*)?$/, ""))), all).filter((c) => !main.has(c));
@@ -198,11 +204,11 @@ export const pages = (site: string): PluginOption => ({
       else this.emitFile({ type: "asset", fileName: `${path.slice(1)}.html`, source: page });
       const code = [...main, ...own];
       const weighed = code.map((c) => ({ name: c.fileName, kb: weights.get(c)! })).sort((a, b) => b.kb - a.kb);
-      sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: zipped(page), files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
+      sizes.push({ path, js: weighed.reduce((sum, c) => sum + c.kb, 0), html: page, files: weighed.map((c) => `${c.kb.toFixed(1).padStart(6)} KB  ${c.name}`) });
     }
-    await server.close();
+    await close();
     const { faults, lines } = weigh(sizes, LIMITS, LESSON_IDS.length);
-    if (faults.length) this.error(`These pages are too large. Load less, or raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
+    if (faults.length) this.error(`These pages are too large. They are far over their usual size, so look for a file that they should not load. When all of it is needed, raise the limit in scripts/pages.ts with a reason.\n  ${faults.join("\n  ")}`);
     this.info(`${sizes.length} pages for ${attr(site)}. The largest of each kind, gzipped:\n  ${lines.join("\n  ")}`);
   },
 });

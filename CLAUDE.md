@@ -1,6 +1,6 @@
 # Plainly
 
-A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It explains how things work and why we do them: one idea at a time, a question to check it, a calculation by hand, and a small part to build. Interview practice is a section of its own. It is a static site: no server, no accounts, no AI calls. Progress lives in local storage.
+A free site that teaches AI engineering to developers with 1 to 4 years of experience and no AI knowledge. It explains how things work and why we do them: one idea at a time, a question to check it, a calculation by hand, and a small part to build. Interview practice is a section of its own. The site is static and works fully without an account, and it makes no AI calls. Progress lives in local storage. An optional login with Google saves it through `/api` too (`docs/LOGIN.md`).
 
 Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` before you touch a lesson: it is the only place for the tone, the language, the pictures and the way of teaching. `docs/CHAPTERS.md` says how a chapter is built and checked, and `docs/SYLLABUS.md` is the plan for all chapters. `docs/TERMS.md` lists the technical terms that the lessons must use.
 
@@ -13,6 +13,7 @@ Read `docs/DESIGN.md` before you touch the interface, and `docs/TEACHING.md` bef
 - **Checks run without a question.** Before a commit that changes code, content or styles, use the project skill `verify` by yourself. No check, review or commit on a branch needs a yes from the owner. `docs/CHAPTERS.md`, part 2, says when to ask: above all, before anything goes online.
 - **Accessible.** Everything works with the keyboard. Colour is never the only sign. Respect reduced motion. Text contrast is at least 4.5 to 1.
 - **Safe.** Never use `dangerouslySetInnerHTML`. Clean imported data with `clean()` in `src/lib/store.ts`. External links use `rel="noopener noreferrer"`. The headers in `vercel.json` stay strict, so no scripts, fonts or styles from other sites.
+- **`/api`.** Never log a body, a cookie, an email or an id. Only three auth routes are open: sign-in, its callback and sign-out. A new field of `Progress` needs a merge rule, and it reaches the server before the browser writes it. The server imports nothing from `src/content`.
 - **Comments** explain why, in one line, only when the reason is not obvious.
 - Do not start servers on ports 4747, 4801 or 4802; choose another port. Stop only processes that you started, by their saved PID. Never use `pkill` or `killall`.
 - To check a page in a browser, use `~/.cache/puppeteer/chrome-headless-shell/mac_arm-156.0.8078.47/chrome-headless-shell-mac-arm64/chrome-headless-shell`, never Google Chrome.

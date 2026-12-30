@@ -1,4 +1,4 @@
-import type { BuildPart } from "@/content/types";
+import type { BuildPart, BuildStep } from "@/content/types";
 import type { Gaps } from "@/lib/store";
 import type { Outcome } from "@/worker/client";
 
@@ -10,6 +10,8 @@ export const gapsIn = (code: string) => code.split(GAP).length - 1;
 export const fillIn = (code: string, fills: string[]) => code.split(GAP).map((piece, i) => (i ? (fills[i - 1] ?? "") : "") + piece).join("");
 /** The filled parts as one program. */
 export const assemble = (parts: Pick<BuildPart, "code">[], fills: string[][]) => fills.map((f, i) => `${fillIn(parts[i]!.code, f).trimEnd()}\n`).join("\n");
+/** The code that the last part begins from. */
+export const wholeCode = (step: Pick<BuildStep, "play">, parts: BuildPart[], gaps: Gaps) => assemble(parts, gaps.right) + (step.play ? `\n${step.play}\n` : "");
 export const isEmpty = (text: string | undefined) => !text?.trim();
 export const sameTexts = (a: string[] | undefined, b: string[] | undefined) => Boolean(a && b && a.length === b.length && a.every((t, i) => t === b[i]));
 
