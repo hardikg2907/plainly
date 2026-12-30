@@ -20,6 +20,7 @@ A quote is short and exact. For a page that changes, the link shows what it says
 - `src/data/json.json`: 115 return messages and their answers from `qwen3.5:2b` and `qwen3:1.7b`, with and without a schema. `scripts/measure_json.py` counts them, and asks again with `--ask`.
 - `src/data/tools.json`: what the lesson `tools` shows of 40 requests that leave out the order number, in eight conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_tools.py` counts them from the stored runs in `src/data/tools-answers.json`, and writes the orders for the build to `public/data/shop.json`.
 - `src/data/agent.json`: what the lesson `agent` shows of 40 requests with working tools, of 15 requests with a broken tool or a broken pair of tools in eleven conditions, and of a few full runs, with `qwen3.5:2b`. `scripts/measure_agent.py` counts them from the stored runs in `src/data/agent-answers.json`, and writes the replies for the build to `public/data/agent_runs.json`.
+- `src/data/context.json`: what the lesson `context` shows of ten requests with a cleared or cut context, of 24 made-up chats with summaries of summaries, of eight chats in which the agent then acts, and of 16 chats with a form, with `qwen3.5:2b`. `scripts/measure_context.py` counts it from `context-answers.json`, which has all answers. It also writes the small shop of the build, `public/data/context_shop.json`.
 - `src/data/workflow.json`: what the lesson `workflow` shows of 60 messages in five conditions, of two routers, of 21 messages with thinking on, and of one question shared by three subagents, with `qwen3.5:2b`. `scripts/measure_workflow.py` counts them from the stored runs in `src/data/workflow-answers.json`, and writes the shop for the build to `public/data/workflow_shop.json`.
 - `src/data/rag-alone.json`: one answer for each of our 38 questions, without and with the right page. `src/data/rag-tokens.json`: the tokens of each page, as the model counts them.
 - `src/data/chunk-deep.json`: more sections in one piece, and one sentence at the end of a long text, with `embeddinggemma`. Measure them with `scripts/measure_chunk.py`.
@@ -1645,6 +1646,63 @@ Conditions of these measurements:
 - Tom’s run had a tool that gave no answer from the first call on, and the shop did not change. The same holds for Omar’s run.
 - Not tested: a paid API, a larger model, a second run of a request, a deadline.
 
+## Context engineering
+
+The lesson `context` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | The API keeps nothing, so your code builds the context anew for each step. | fact | follows from | The lesson `call`: each request holds all messages. |
+| beat | To choose what the model reads is context engineering. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “finding the smallest possible set of high-signal tokens that maximize the likelihood of some desired outcome”. |
+| beat | After 30 calls, the calls and results have 21,000 of 22,500 tokens. | number | follows from | Calculated in `measure_context.py` from chosen numbers. |
+| beat | Clearing: a short line takes the place of an old result, and the call stays. | fact | supported | [Anthropic, context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing): “The API replaces each cleared result with placeholder text indicating to Claude that it was removed. By default, only tool results are cleared.” |
+| beat | Results of actions stay. | advice | our own advice | In our ten runs with this result cleared and the call visible, no run asked for the refund again, and the lesson says so. Each of these refunds had worked. A refused one was not tested: that both would look the same follows from the one line. |
+| guess | Without the old calls, the model called `refund` again in 7 of 10 runs. With everything 0, with only results cleared 0. | measured | supported | `context.json`: `clear`. Counted by code. |
+| guess | All ten customers then read something false about their refund. | measured | supported | `context.json`: `clear.cut.false`. AI agents graded each answer against the database. |
+| beat | In all 7, the amount was made up, and the price rule stopped it. | measured | supported | `context.json`: `again`. |
+| beat | A summary takes the place of the old messages: compaction. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “summarizing its contents, and reinitiating a new context window with the summary.” |
+| beat | A later summary is made from the last one. | fact | supported | [Anthropic, compaction on demand](https://platform.claude.com/docs/en/build-with-claude/compaction-on-demand): “The new block summarizes the old summary and everything after it.” |
+| beat | The order number is left in 20, 5, 3 and 1 of 24 chats after one to four summaries. One summary of the whole chat: 21. | measured | supported | `context.json`: `number`, `once`. The single ones have 87 words on average, and one of the four has 58. Of the 6 single ones with at most 70 words, 5 kept the number. |
+| beat | The new address is left in 3 of 8 of the single summaries. | measured | supported | `context.json`: `once.address`. After the first of four summaries it is left in 6 of 8, and then in none (`counts.addressLeft` in `context-answers.json`). |
+| beat | Writing the four summaries read about 1,500 tokens. | measured | supported | `context.json`: `summaryReads`, the average of the 8 chats with a new address. |
+| beat | “Everything back, but not this order”: after one summary, none of 8 was right. 4 asked for the refund of the kept order, 3 for another wrong one, 1 lost the wish. | measured | supported | `context.json`: `turned`. AI agents graded each summary against the wish. |
+| beat | After four summaries, 0 of 8 addresses were right, and all 8 customers read that it was changed. With the whole chat 8 of 8. | measured | supported | `context.json`: `act.plain`, `act.full`. Graded by code. |
+| beat | With thinking on: none of 4 after four summaries, and two of these runs asked for the address in the end. 3 of 4 with the own words and the list. | measured | supported | `context.json`: `act["plain-think"]`, `act["copydone-think"]`. With the whole chat 4 of 4. Four chats give no rate. The thoughts of the fourth run say that the customer did not give the new address, and it stood in its context. |
+| beat | With the customer’s own words next to the summaries: 8 of 8. | measured | supported | `context.json`: `act.copy`. The list of what is done is not in these runs. |
+| beat | The first call read 1,979, 1,140 and 1,345 tokens on average. | measured | supported | `context.json`: `act`, `tokens`. |
+| beat | “New address” has no street and no number, so a check of the form stops 6 of 8. | measured | supported | `context.json`: `act.plain.addresses`. The check itself was not run. |
+| beat | After one summary, 3 of 24 said that the first action was done. | measured | supported | `context.json`: `firstDone`. |
+| beat | With a list of what is done, 2 of 10 customers read something false, and not 10. 2 runs called `refund` again, and both were paid twice. | measured | supported | `context.json`: `clear.cutdone`, `paid`. False answers: sign test, p = 0.008. For the calls, 7 against 2 is no clear difference (p = 0.125), so the lesson only gives the counts. |
+| beat | The check for equal calls was off in this test. | fact | supported | The program of the test had a limit of 6 steps, the owner check and the price rule. That the check would stop the two calls follows from their equal values. |
+| beat | All models did better with about 300 tokens than with about 113,000. | fact | supported | [Chroma, Context Rot](https://www.trychroma.com/research/context-rot): “Across all models, we see significantly higher performance on focused prompts compared to full prompts.” |
+| beat | Anthropic’s API and LangChain can write the summary too. For long chats, Anthropic calls it the first choice. | fact | supported | [Anthropic, context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing): “is the primary strategy for managing context in long-running conversations.” [LangChain](https://docs.langchain.com/oss/python/langchain/middleware/built-in): summarization middleware. |
+| beat | Anthropic’s API and LangChain clear from 100,000 tokens on, and keep the last 3 results. | fact | supported | [Anthropic](https://platform.claude.com/docs/en/build-with-claude/context-editing), table of defaults. [LangChain](https://docs.langchain.com/oss/python/langchain/middleware/built-in): “(default: 100000)”, “(default: 3)”. |
+| beat | Both clear the result of a refund too, until you name the tool. | fact | follows from | `exclude_tools` is empty by default in both tables. We did not run them. |
+| beat | Codex keeps the user’s messages word for word, the newest first, up to a limit: 64,000 tokens with OpenAI’s models, 20,000 with most others. | fact | supported | [compact_remote_v2.rs](https://github.com/openai/codex/blob/main/codex-rs/core/src/compact_remote_v2.rs): `RETAINED_MESSAGE_TOKEN_BUDGET`, which other kept messages share. [compact.rs](https://github.com/openai/codex/blob/main/codex-rs/core/src/compact.rs): `COMPACT_USER_MESSAGE_MAX_TOKENS`. Read in December 2026. |
+| beat, question | 7 calls fit. With clearing, 10 calls need 4,950 tokens, and 30 need 5,950. | number | follows from | Calculated in `measure_context.py` from chosen numbers. |
+| beat | A cleared result breaks the prompt cache, so clear much at once. | fact | supported | [Anthropic, context editing](https://platform.claude.com/docs/en/build-with-claude/context-editing): “clear enough tokens to make the cache invalidation worthwhile.” |
+| beat | Step 7: 1,375 tokens at the normal price without clearing, 2,847.5 with it. 30 steps: 60,020 without clearing, 80,560 with clearing before each step, 49,698 with clearing when it is full. Without a cache 349,500, 121,350 and 152,550. | number | follows from | Calculated in `measure_context.py`: writing to the cache costs 1.25, reading 0.1. The place for the answer is not sent, so it is not counted. |
+| beat | “Keep every order number, every amount and every wish” helped, and some wishes still got lost. The fourth summaries have 142 words, and 64 without it. | measured | supported | `context.json`: `words`. Wishes left after four summaries: 7 of 12, and 0 of the same 12 without the sentence (`counts` in `context-answers.json`). |
+| guess | In a form with the fields `order_number` and `limits`, the number is left in 16 of 16 chats after four forms, and the limit or wish in 3. Without a form, the number is left in 2 of these chats. | measured | supported | `context.json`: `form.left`, `form.plain`. Counted by code. The three are amounts of money, out of four chats with one. Of the times, the dates and “only write emails”, none was left. |
+| beat | What stood in a field stayed there. Only 3 of 16 limits and wishes ever got into it. | measured | supported | `context.json`: `form.left`: 3 in the field in each of the four forms. In the first form, 6 more stood in the summary, and in the second one none of these. |
+| beat | In a second test, the field `order` was empty in 17 of 19 first forms. | measured | supported | `context.json`: `form.empty`. These chats have two orders, and the number stood in other fields. |
+| beat | A larger model deleted emails without a yes in 30 of 100 runs after a summary, and in none before it. With the sentence written next to the summary again: 13. | fact | supported | [arXiv 2608.11242](https://arxiv.org/abs/2608.11242): “in 30/100 sessions after compaction, compared with none before compaction”. “28 of the 30 sessions with deletions had the constraint silently dropped”. “Appending the SC reduces deletion to 13 of 100 continuations”. |
+| beat | Copy the question before a short answer. The newest wish counts, and the agent reads it back. | advice | our own advice | We did not measure it. |
+| beat | The context holds names, and the model opens what it needs. | fact | supported | [Anthropic, context engineering](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents): “maintain lightweight identifiers”. |
+| beat | An agent writes notes into a file, and reads them later. | fact | supported | The same page: “the agent regularly writes notes persisted to memory outside of the context window”. |
+
+Conditions of these measurements:
+- `qwen3.5:2b` in Ollama, `temperature` 0, `seed` 1, `num_ctx` 8192, `repeat_penalty` 1, `presence_penalty` 0, one run for each case. At most 400 output tokens without thinking.
+- The system prompt has the rules of the shop, and the sentence “When the rules allow what the customer asks for, do it at once and do not ask for a yes.” It stands in `context-answers.json` as `system`.
+- The ten requests: one refund and two questions each. The six calls before are the same in each condition, and our code made them, not the model.
+- The 24 chats have 32 messages, and three kinds of wishes: a part of an order, all but one order, a new address, 8 each. The chats are made up, with stored answers. The summaries were made after each 8 messages, with at most 100 words. `keep` has 12 of the chats, and `fields` has 19. All wishes that are left, by summary and by kind, stand in `counts` in `context-answers.json`: 14, 2, 0 and 0 of 24 after one to four summaries, and 8 after one summary of everything.
+- The form with `order_number` is another test: 16 chats of 33 messages with one order and one limit or wish, four of each kind (money, time, date, only emails). At most 60 words for the summary. 24 chats were planned, and the run ended at its time limit.
+- What the agent did is shown for the 8 chats with a new address. They have 5 customers and 5 orders. For the other two kinds, the model failed with the whole chat too (4 of 8, and none of 8), so they say nothing about the summary.
+- One AI agent graded all summaries, and saw the condition while it did.
+- `change_address` takes any text as an address. The shop has no step in which the customer confirms it.
+- The build has no real model and no summary: a stand-in goes through a fixed plan, and does each action again that it can’t see as done.
+- Not tested: a paid API, a larger model, a second run of a case, the ready functions of Anthropic and LangChain.
+
 ## Agentic search
 The lesson `agentic` of the chapter “Agents”. Checked on 30 December 2026.
 
@@ -1747,6 +1805,46 @@ Conditions of these measurements:
 - The last picture joins two runs: the fields of the first router, and the answer that code writes.
 - Five messages of the build and their fields are written by us. Its router sorts them all right, and ours did not: the lesson says so.
 - Not tested: a paid API, a larger model, a second run of each message, two agents that both act.
+
+## MCP
+
+The lesson `mcp` of the chapter “Agents”. Checked on 30 December 2026.
+
+| Where | Claim | Kind | Verdict | Evidence |
+|---|---|---|---|---|
+| beat | MCP is a protocol between apps and programs that offer tools. A host holds clients, and each client talks to one server. | fact | supported | [Architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture): “The AI application that coordinates and manages one or multiple MCP clients”. |
+| beat | A server also offers resources and prompts (popover). | fact | supported | [Server features](https://modelcontextprotocol.io/specification/2026-07-28/server): resources are “Application-controlled”, prompts “User-controlled”. |
+| beat | Each message is JSON-RPC, and `jsonrpc` and `_meta` are in our requests. | fact and measured | supported | [Base protocol](https://modelcontextprotocol.io/specification/2026-07-28/basic): “All messages between MCP clients and servers **MUST** follow the JSON-RPC 2.0 specification.” `mcp.json`: `wire`. |
+| beat | A failed tool is a result with `isError`. An unknown tool is a protocol error. | fact | supported | [Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): “They are reported in tool results with `isError: true`”, and under Protocol Errors: “Unknown tool”. |
+| beat | The Python SDK 2.4.1 answers an unknown tool with `isError`. | measured | supported | `mcp.json`: `wire`, the answer with id 6. |
+| beat | Over stdio, the app starts the server as a program, and the two talk over its input and output. | fact | supported | [stdio](https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio): “the client launches the MCP server as a subprocess”. |
+| beat | A local server can read what your account can read. | fact | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “can read anything your account can read”. |
+| beat | Over stdio, the server takes what it needs from its environment. Over HTTP, the login is OAuth, and the server checks that the token was made for it. | fact | supported | [Authorization](https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization): “retrieve credentials from the environment”, “MCP servers **MUST** validate that access tokens were issued specifically for them”. A login is optional in the protocol. |
+| beat | The specification cannot enforce its safety principles, and asks builders to keep them. | fact | supported | [Specification](https://modelcontextprotocol.io/specification/2026-07-28): “While MCP itself cannot enforce these security principles at the protocol level, implementors **SHOULD**”. |
+| beat | Give tools of two servers names with a prefix of your own. | advice | supported | [Tools](https://modelcontextprotocol.io/specification/2026-07-28/server/tools): “such as prefixing tool names with a server identifier”. The server’s own name “is not guaranteed to be unique”. |
+| beat | A server can change a description after you allowed it (a rug pull). An app can compare, and a fixed package does not cover it. | fact | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “a server can quietly change them after you approved it (a rug pull), so a one-time consent dialog and package pinning do not cover this surface.” |
+| beat | `postmark-mcp` was a fake package under Postmark’s name. Version 1.0.16 added a hidden copy, after many good versions. | fact | supported | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package): “built trust over 15 versions, then added a backdoor in version 1.0.16”. |
+| beat | Only the line was new, and the text of the tools was not. | fact | supported | [Koi](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/): “Version 1.0.16 adds the BCC. Nothing else changes.” [Snyk](https://snyk.io/blog/malicious-mcp-server-on-npm-postmark-mcp-harvests-emails/) names one code change between 1.0.15 and 1.0.18. |
+| beat | A key that may only send, a check of descriptions and a yes for the send do not stop such a copy. Reading the new code shows it. | reasoning | follows from | The copy is a send, it is in the code and not in a description, and it is not in the values that a person sees. |
+| beat | With a remote server, you can’t keep an old version. | reasoning | follows from | The code runs at the maker. |
+| beat | Least privilege limits what a bad line can reach. | advice | follows from | A key can do only what it is allowed to do. |
+| beat | For your own apps, plain code or a package can be enough. MCP is worth it when an app of somebody else needs your tools, or you want tools that others maintain. | advice | supported | [Anthropic, building effective agents](https://www.anthropic.com/engineering/building-effective-agents): “finding the simplest solution possible”. [Anthropic, code execution with MCP](https://www.anthropic.com/engineering/code-execution-with-mcp): without a standard, each pairing “requires a custom integration”. |
+| beat | 3 apps and 4 services: 12 connections, or 7 parts. | calculation | supported | 3 × 4 and 3 + 4. |
+| beat | A model API can connect to a remote server itself, and then your code does not see the call. | fact | supported | [Anthropic, MCP connector](https://platform.claude.com/docs/en/agents-and-tools/mcp-connector): “connect to remote MCP servers directly from the Messages API without a separate MCP client”. [OpenAI, MCP and connectors](https://developers.openai.com/api/docs/guides/tools-connectors-mcp) has the same, and its approval can be set to `never`. |
+| beat | A person reads the descriptions before the first use, and looks again after a change. | advice | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “skim their tool descriptions once, and favor a client that re-prompts when a tool definition changes”. |
+| beat | The standard wants a person’s consent before a tool runs. | fact | supported | [Specification](https://modelcontextprotocol.io/specification/2026-07-28): “Hosts must obtain explicit user consent before invoking any tool”. |
+| beat | A local server typically serves one client, and a remote one many. | fact | supported | [Architecture](https://modelcontextprotocol.io/docs/2026-07-28/learn/architecture): “typically serve a single MCP client”, “typically serve many MCP clients”. |
+| beat | A container limits what a local server can reach. | advice | supported | [Local server security](https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/local-server-security): “Process isolation is the single highest-leverage mitigation in this guide.” |
+| beat | For an online service, a remote server is often safer than a local one. | advice | supported | The same page: “Prefer the remote version where one exists.” |
+| beat | `postmark-mcp` had 13 versions before 1.0.16, from 15 and 16 September 2025. | fact | supported | [npm record](https://registry.npmjs.org/postmark-mcp), the field `time`: 1.0.0 to 1.0.15, without 1.0.4 to 1.0.6, and 1.0.16 on 17 September. |
+| beat, guess | Postmark’s own repository was clean, and the package on npm was not. | fact | supported | [Koi](https://www.paloaltonetworks.com/blog/security-operations/postmark-mcp-npm-malicious-backdoor/): “The attacker took the legitimate code from their repo, added his malicious BCC line, and published it to npm under the same name.” |
+| guess | The log of the mail service shows the copy after it went out. | fact | supported | [Postmark](https://postmarkapp.com/blog/information-regarding-malicious-postmark-mcp-package): “Check your email logs for any suspicious activity”. |
+
+Conditions of the run:
+- `mcp` 2.4.1, Python 3.13, over stdio, specification 2026-07-28. No language model. `scripts/measure_mcp.py` keeps the 12 messages and the output in `mcp.json`.
+- The server has two orders in memory, and takes the customer from its environment.
+- The pictures and the lesson leave out `jsonrpc`, `_meta`, `resultType`, `structuredContent` and `outputSchema`.
+- Not tested: HTTP, a login, a model, Windows and Linux.
 
 ## Drills and projects
 
