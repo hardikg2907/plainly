@@ -4,7 +4,7 @@ export const round: Round = [
   {
     ask: "Which limits do you set, and where does each number come from?", ok: 1,
     options: [
-      { text: "Ten steps, as this is the usual number", why: "There is no usual number. Ready programs start with 10, 20, 10,007 or no limit at all." },
+      { text: "Ten steps, as this is the usual number", why: "There is no usual number. Ready programs start with 10 steps, with 20, or with no limit at all." },
       { text: "Steps, tokens and time, with numbers from my good runs", why: "Each one ends another kind of run, and the good runs show how much an answer needs." },
       { text: "One high limit in money for the whole app per month", why: "It is good to have, but one stuck run can use up the money of everybody else." },
     ],

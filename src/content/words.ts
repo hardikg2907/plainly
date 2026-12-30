@@ -57,7 +57,7 @@ export const WORDS: Word[] = [
   { id: "precision", name: "Precision@k", text: "How many of the first k results are right, as a share of k. Recall asks if the right ones were found, and precision asks how much else came with them." },
   { id: "mrr", name: "MRR", text: "Mean reciprocal rank. 1 ÷ rank of the right result: 1 for rank 1, 1/2 for rank 2, 1/3 for rank 3. Then the average over all queries." },
   { id: "grounded", name: "Grounded answer", text: "An answer that says only what the given pages say." },
-  { id: "trace", name: "Trace", text: "A saved record of each step that one question took: what the search found, the prompt that was sent and the answer." },
+  { id: "trace", name: "Trace", text: "A saved record of each step that one question took: what the search found, the prompt that was sent and the answer. For an agent, it holds each call and its result." },
   { id: "prompt-injection", name: "Prompt injection", text: "A text that gives the model orders, for example inside a page that the search found. The model may obey it, and not your instructions." },
   { id: "faithfulness", name: "Faithfulness", text: "Whether every claim in an answer is backed by the pages that the model was given." },
   { id: "llm-judge", name: "LLM judge", text: "A language model that checks the answers of another one, for example if a page backs every claim. It makes mistakes, so a person checks some of its work." },

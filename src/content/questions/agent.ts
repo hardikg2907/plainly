@@ -12,6 +12,6 @@ export const question: Question = {
   more: [
     { q: "When do you not need an agent?", a: "When I can write down the path before the message arrives. Then fixed code is cheaper, faster and easier to test." },
     { q: "Does a larger model or thinking solve it?", a: "I would not count on it. In one test with a small model, thinking made one kind of loop much more frequent. The limits stay, whatever the model is." },
-    { q: "Can’t a check for equal calls end a good run?", a: "Yes, so I try it on good runs first. The list starts again after an action, and for tools that only read, I can wait for the third equal call." },
+    { q: "Can’t a check for equal calls end a good run?", a: "Yes, so I try it on good runs first. After an action, it forgets the calls that only read. For those, I can also wait for the third equal call." },
   ],
 };
