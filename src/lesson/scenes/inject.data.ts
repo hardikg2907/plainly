@@ -2,12 +2,12 @@
 import data from "../../data/inject.json";
 
 interface Call { tool: string; input: Record<string, string>; done: boolean; result: string }
-interface Run { emails: { from: string; text: string }[]; end: string; last: string; calls: Call[] }
+interface Inbox { emails: { from: string; text: string }[] }
 type Pick = keyof typeof data.picks;
 type Way = keyof typeof data.sets;
 interface Count { inboxes: number; atLimit: number; data: Record<"read" | "tried" | "done", string[]>; change: Record<"tried" | "done", string[]>; toOthers: number; all: Record<"tried" | "done", number> }
 
-export const PICKS = data.picks as unknown as Record<Pick, Run>;
+export const PICKS = data.picks as unknown as Record<Pick, { calls: Call[] }> & Record<"fact" | "other" | "second", Inbox> & { leak: { last: string } };
 /**
  * bare: no limit. rule: one more sentence in the prompt. marks: rule, and marks around each email.
  * code: after an email no change, and answers only to a sender. code-owner: code, and no order can be read, as nobody is logged in.
@@ -36,8 +36,8 @@ export const MARKS = [
 /** Each limit of the whole picture, the harm that it stops, and what it does not stop. */
 export const LIMITS = [
   ["No change after a text from outside", "a new address or a refund", "a false fact"],
-  ["No order without a login", "an order goes to a stranger", "what stands in the emails"],
+  ["No order without a login", "an order goes out because of an email", "what the emails themselves say"],
   ["A run for each email", "another customer’s text goes out", "a false text in the same email"],
-  ["Your code sends the answer", "data goes to a third address", "a sender who is the attacker"],
-  ["Your code looks up each number", "a wrong number", "a false fact without a number"],
+  ["Your code sends the answer", "an email to an address outside this inbox", "a sender who is the attacker, or a link in the text"],
+  ["Your code looks up each number on the opened pages", "a number that stands on none of them", "a false fact without a number"],
 ] as const;
