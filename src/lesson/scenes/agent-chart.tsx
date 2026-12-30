@@ -1,4 +1,3 @@
-import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
 import { range, wait } from "./shapes";
 
@@ -19,6 +18,3 @@ export const StepChart = ({ counts, open, lit, lines = [], own, tall }: { counts
     </div>
   );
 };
-
-/** A thing that is missing, or not known. */
-export const Dashed = ({ children, className, ms }: { children: ReactNode; className?: string; ms?: number }) => <p className={cn("rounded-md border-[1.5px] border-dashed border-foreground px-[0.7em] py-[0.25em] font-semibold", ms !== undefined && "sc-in", className)} style={ms === undefined ? undefined : wait(ms)}>{children}</p>;

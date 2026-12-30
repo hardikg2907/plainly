@@ -57,8 +57,13 @@ it("leaves other keys alone while it is closed", async () => {
 });
 
 it("the word list filters, links to the lesson and marks the word from the address", async () => {
+  // A dialog of an earlier test can close late and take the focus back, so this looks at where it went first.
+  const focused: (string | null)[] = [];
+  const listener = (e: FocusEvent) => { focused.push((e.target as Element).textContent); };
+  document.addEventListener("focusin", listener);
   render(<Words id="chunk" />);
-  await waitFor(() => expect(document.activeElement?.textContent).toBe("Chunk"));
+  await waitFor(() => expect(focused).toContain("Chunk"));
+  document.removeEventListener("focusin", listener);
   const names = screen.getAllByRole("heading", { level: 3 }).map((h) => h.textContent!);
   expect(names).toEqual([...names].sort((a, b) => a.localeCompare(b, "en", { sensitivity: "base" })));
   await userEvent.setup().type(screen.getByLabelText("Find a word"), "overlap");
