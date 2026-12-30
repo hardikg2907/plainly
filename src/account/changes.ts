@@ -32,6 +32,7 @@ export function entriesOf(p: Here) {
   each(p.drills, (id, day) => add(`drill.${id}.${day}`, 1));
   each(p.drillDays, (id, days) => { for (const day of days) add(`drill.${id}.${day}`, 1); });
   each(p.projects, (id, points) => { for (const i of points) add(`project.${id}.${i}`, 1); });
+  each(p.links, (id, link) => add(`link.${id}`, link));
   each(p.drafts, (key, d) => add(`draft.${key}`, js([d.day, d.stage, d.text, d.set, d.picks, d.at, d.said ?? []])));
   each(p.rounds, (id, r) => { add(`round.${id}`, js([r.step, r.picks])); for (const d of r.days) add(`result.${id}.${d.day}`, d.got); });
   each(p.builds, (lesson, steps) => each(steps, (step, how) => add(`build.${lesson}.${step}`, how)));
@@ -96,7 +97,7 @@ export function changesOf(record: Progress, from: Here, to: Here, { at, old = ()
     const bar = key.indexOf("|"), [kind, id = "", part = ""] = key.slice(0, bar < 0 ? undefined : bar).split(".");
     if (kind === "due" || old(key, value)) continue;
     // These only grow.
-    if (!value && !/^(project|draft|gaps|work)$/.test(kind!)) continue;
+    if (!value && !/^(project|link|draft|gaps|work)$/.test(kind!)) continue;
     if (kind === "mark") {
       const more = Number(value) - Number(a.get(key) ?? 0), mark = to.marks[id]!.find((m) => contentOf(m) === key.slice(bar + 1))!;
       if (more <= 0) continue;
@@ -128,6 +129,7 @@ export function changesOf(record: Progress, from: Here, to: Here, { at, old = ()
       else if (kind === "gaps") { const g = to.gaps[id]?.[part]; if (g) (out.gaps[id] ??= {})[part] = g; }
       else if (value) {
         if (kind === "project") (out.projects[id] ??= []).push(Number(part));
+        else if (kind === "link") out.links[id] = value;
         else if (kind === "draft") out.drafts[id] = to.drafts[id]!;
         else out.work[key.slice(5)] = to.work[key.slice(5)]!;
       }
@@ -160,7 +162,7 @@ function renewed(p: Progress, at: number): Progress {
   to++;
   const rounds = each(p.rounds, (r) => ({ ...r, days: r.days.map((d) => ({ ...d, at: to })) }));
   for (const [id, l] of Object.entries(p.lessons)) keys.push(`lesson.${id}`, ...(l.done ? [`done.${id}.${l.done}`] : []));
-  for (const [name, all] of [["draft", p.drafts], ["work", p.work], ["round", p.rounds]] as const) keys.push(...Object.keys(all).map((k) => `${name}.${k}`));
+  for (const [name, all] of [["link", p.links], ["draft", p.drafts], ["work", p.work], ["round", p.rounds]] as const) keys.push(...Object.keys(all).map((k) => `${name}.${k}`));
   for (const [id, days] of Object.entries(p.drillDays)) keys.push(...days.map((d) => `drill.${id}.${d}`));
   for (const [id, points] of Object.entries(p.projects)) keys.push(...points.map((i) => `project.${id}.${i}`));
   for (const [lesson, steps] of Object.entries(p.builds)) keys.push(...Object.keys(steps).map((s) => `build.${lesson}.${s}`));

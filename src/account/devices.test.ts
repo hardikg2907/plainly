@@ -82,7 +82,8 @@ async function play(seed: number, steps: number) {
       const due = tab.code.get().due[`q-${id}`];
       if (due && due.day <= tab.code.dayKey()) { const answer = text(); tab.code.finishCheck(`q-${id}`, below(4), 3, answer); note("answer", `q-${id}`, answer); }
     } else if (dice < 58) { tab.code.finishDrill(id); note("drill", id); }
-    else if (dice < 62) tab.code.toggleProject(id, below(3));
+    else if (dice < 60) tab.code.toggleProject(id, below(3));
+    else if (dice < 62) tab.code.saveLink(id, chance(0.3) ? null : `https://a.example/${++n}`);
     else if (dice < 64) tab.code.finishRound(id, [0, 1, 2], below(4));
     else if (dice < 65) { if (chance(0.5)) tab.code.saveRound(id, { step: below(3), picks: [] }); else tab.code.saveGaps(id, "b", { at: below(2), typed: [[text()]], right: [], shown: [] }); }
     else if (dice < 68) tab.code.setPlanDays([below(3), 3 + below(4)]);

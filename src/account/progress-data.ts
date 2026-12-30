@@ -1,4 +1,5 @@
 import type * as Core from "../lib/store";
+import { readLink } from "../lib/project-link";
 import { stepName } from "../lib/steps";
 
 export { gapParts } from "./gap-parts";
@@ -36,7 +37,7 @@ export interface Progress extends Omit<Core.Progress, "lessons" | "marks" | "rou
   /** The key is "draft.<key>" or "work.<id>", and the newest text stands first. */
   kept: Record<string, Kept[]>;
 }
-export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, drafts: {}, rounds: {}, builds: {}, gaps: {}, times: {}, cleared: null, undone: [], work: {}, kept: {} });
+export const empty = (): Progress => ({ v: 1, started: null, planDays: [1, 4, 6], plans: [], activeDays: [], lessons: {}, marks: {}, due: {}, drills: {}, drillDays: {}, projects: {}, links: {}, drafts: {}, rounds: {}, builds: {}, gaps: {}, times: {}, cleared: null, undone: [], work: {}, kept: {} });
 
 const STAGES = ["write", "compare", "cases", "done"] as const, ROUND_END = 6;
 const isObj = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -90,6 +91,7 @@ export const clean: Read<Progress> = object((x) => (x.v !== 1 ? null : {
   drills: entries(x.drills, day),
   drillDays: entries(x.drillDays, (v) => days(v, 400)),
   projects: entries(x.projects, (v) => numbers(v, 99, 100)),
+  links: entries(x.links, readLink),
   drafts: entries(x.drafts, object((v) => {
     if (!isDay(v.day) || !STAGES.includes(v.stage as Draft["stage"])) return null;
     const picks = numbers(v.picks, 9, 3), said = different(v.said, 19, 20);

@@ -1,8 +1,8 @@
-import { clean as cleanCore, get, type Progress as Core, replaceAll, saveFailed } from "@/lib/store";
+import { get, parse as parseCore, type Progress as Core, replaceAll, saveFailed } from "@/lib/store";
 import { afterClear, afterUndo, changesOf, entriesOf, type Here, isEqual, type Rules, toCore, toRecord } from "./changes";
 import { latest, mergeProgress } from "./merge-progress";
 import { clean, empty, isName, MAX_WORK, type Progress, type Work } from "./progress-data";
-import { beforeClear, changed, type Clear, CLEAR, heldUntil, isOld, lastClear, onSaved, ownClear, release, savedText, showKept } from "./state";
+import { type Account, beforeClear, changed, type Clear, CLEAR, current, heldUntil, isOld, lastClear, onSaved, ownClear, release, savedText, showKept } from "./state";
 
 /*
  * The record of the account in this browser. The site saves its progress as it always did, and this follows it:
@@ -51,6 +51,8 @@ interface Saved {
   before?: Progress;
   /** For each text that the browser did not save under its own key: what stands there instead. It is no change of the reader. */
   behind?: Record<string, string>;
+  /** A page with older code saved it. */
+  older?: true;
 }
 
 let record = empty(), before: Progress | undefined, done = 0, cut = 0;
@@ -115,7 +117,7 @@ function core(): Core {
   if (text === null || saveFailed) return get();
   if (parsed?.text === text) return parsed.core;
   try {
-    const core = cleanCore(JSON.parse(text));
+    const core = parseCore(text);
     if (core) { parsed = { text, core }; return core; }
   } catch {
     // What this tab knows is better than nothing.
@@ -203,6 +205,7 @@ function join() {
   if (!saved) return false;
   known = text;
   knowBehind(saved.behind);
+  if (saved.older) askForAll();
   if (saved.clear > done) { ({ clear: done, cut, before } = saved); }
   record = mergeProgress(record, saved.p);
   if (JSON.stringify(record) !== JSON.stringify(saved.p)) save();
@@ -212,10 +215,16 @@ function join() {
 function parse(text: string | null): Saved | null {
   try {
     const saved = JSON.parse(text!) as Saved | null, p = saved && clean(saved.p), old = saved?.before && clean(saved.before);
-    return p && { p, of: `${saved.of}`, clear: Number(saved.clear) || 0, cut: Number(saved.cut) || 0, ...(old ? { before: old } : {}), behind: Object.fromEntries(Object.entries(saved.behind ?? {}).map(([k, v]) => [k, `${v}`])) };
+    return p && { p, ...("links" in saved.p ? {} : { older: true as const }), of: `${saved.of}`, clear: Number(saved.clear) || 0, cut: Number(saved.cut) || 0, ...(old ? { before: old } : {}), behind: Object.fromEntries(Object.entries(saved.behind ?? {}).map(([k, v]) => [k, `${v}`])) };
   } catch {
     return null;
   }
+}
+
+/** Older code forgets the links that the account sent to it. So the next request asks for everything, and with `send` everything goes again too. */
+function askForAll(send = false) {
+  const a = current();
+  if (a) write("plainly.account", { ...a, version: 0, ...(send ? { synced: 0 } : {}) } satisfies Account);
 }
 
 const undoIsOpen = () => Date.now() < heldUntil();
@@ -325,7 +334,17 @@ export function follow(p?: Progress): boolean {
   on = true;
   seen = get();
   // A clear from before this record says nothing about it.
-  if (saved) { record = saved.p; ({ clear: done, cut, before } = saved); known = null; }
+  if (saved) {
+    record = saved.p;
+    ({ clear: done, cut, before } = saved);
+    known = null;
+    if (saved.older) {
+      // Nobody knows when they changed, so the account's own links win.
+      const { links } = core();
+      record = { ...record, links };
+      askForAll(Object.keys(links).length > 0);
+    }
+  }
   else { record = p ?? toRecord(here()); before = undefined; done = rank(lastClear()); cut = 0; }
   remember();
   knowBehind(saved?.behind);
@@ -336,7 +355,14 @@ export function follow(p?: Progress): boolean {
   if (saved && saved.of === short(savedText())) show(record);
   // Without saved progress there is nothing to compare, but a text can be there already.
   else if (saved && read(CORE) === null) show({ ...record, work: { ...record.work, ...texts() } });
-  if (!saved || late) save();
+  if (saved?.older) {
+    // The links go back to the rest of the progress.
+    writing = true;
+    replaceAll(core());
+    writing = false;
+    seen = get();
+  }
+  if (!saved || saved.older || late) save();
   return p !== undefined || saved !== null;
 }
 export const isFollowing = () => on;

@@ -6,6 +6,7 @@ import { Example } from "@/build/example";
 import { Pack, PACKS } from "@/build/pack";
 import { Meter } from "@/build/meter";
 import { useChecklist } from "@/build/progress";
+import { ProjectLink } from "@/build/project-link";
 import { Link } from "@/components/link";
 import { Page } from "@/components/page";
 import { PractiseLinks } from "@/components/practise-links";
@@ -138,7 +139,10 @@ export default function Project({ id }: { id: string }) {
       </div>
       {pack ? <Pack data={pack} /> : null}
       <div className={pair}>
-        <Checklist project={project} />
+        <div className="flex flex-col gap-11">
+          <Checklist project={project} />
+          <ProjectLink key={project.id} project={project.id} />
+        </div>
         <Part title="Go further" intro="Only when the must-haves work."><Lines items={project.more} /></Part>
       </div>
       <div className={pair}>

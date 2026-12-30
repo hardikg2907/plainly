@@ -106,6 +106,15 @@ describe("the two counts", () => {
     expect(screen.getAllByText("Lesson started")).toHaveLength(1);
     expect(screen.getAllByText("Not started")).toHaveLength(LESSONS.length - 1);
   });
+  it("the Progress page lists only the projects with a link", () => {
+    store.replaceAll(at({ links: { [PROJECTS[1]!.id]: "https://a.example/report", gone: "https://a.example/gone" } }));
+    render(<ProgressPage />);
+    const list = within(screen.getByRole("region", { name: "Your projects" }));
+    expect(list.getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual([`/build/${PROJECTS[1]!.id}`, "https://a.example/report"]);
+    expect(list.getByRole("link", { name: /^Open/ }).getAttribute("rel")).toBe("noopener noreferrer");
+    act(() => store.replaceAll(at({})));
+    expect(screen.queryByText("Your projects")).toBeNull();
+  });
   it("lists the answer from the lesson first", () => expect(answersOf(p, "rag").map((s) => s.text)).toEqual(["first", "better"]));
   it("moves a question from new to started to learned to remembered", () => {
     expect(stateOf(at({}), "rag")).toBe("new");
