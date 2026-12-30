@@ -33,19 +33,30 @@ decide(number, who, yes, services)      # this person clicked yes or no
 - **`actions`** holds one entry for each action that the model tried: `{"tool": "refund", "order": "D-48213", "code": "ok"}`. Your code writes it from what really happened. In step 1, it is `[]`.
 - **`email`**: `mail` has `"from"`, `"subject"` and `"text"`. Your code sends one answer to the sender with `services.mail.send`. Nobody is logged in.
 - **`requests`** gives a list with a dict for each refund that waits: `number`, `customer` (the name), `order`, `item`, `amount` and `paid_back`, which is what went back for this item before. You can add more facts from the shop.
-- **`decide`**: `number` is the number of the request, and `who` comes from the login, such as `"Ida"`. Give back one word: `"ok"` when the money left, `"no"`, `"changed"` when the shop has changed since the request, `"not_allowed"` or `"no_answer"`.
+- **`decide`**: `number` is the number of the request, and `who` comes from the login, such as `"Ida"`. The number always comes from `requests`. Give back one word:
+
+| Word | When |
+|---|---|
+| `"ok"` | The money left, now or at an earlier click |
+| `"no"` | The person said no |
+| `"changed"` | The shop has changed since the request, so nothing is paid |
+| `"not_allowed"` | This person does not work in the shop, or the request is closed |
+| `"no_answer"` | The payment service gave no answer |
 
 Your program starts anew for each call, as on a real server. So a variable is empty the next time. What must last belongs in `services.refunds`.
 
 ## The codes
 
-Each tool gives the model a dict with a `code` and a `text`: `{"code": "not_allowed", "text": "This is day 15 of 14."}`. The check and the stand-ins read only the code, so the text is yours. You can add more fields.
+Each tool gives the model a dict with a `code` and a `text`: `{"code": "not_allowed", "text": "This is day 15 of 14."}`. You can add more fields.
+
+- **For an action**, the check and the stand-ins read only the code. So the text is yours.
+- **For a tool that reads**, the stand-ins read the text too, as a real model does. So `get_order` must hold the status as the shop writes it. `search_help` must hold the names of the pages, and `read_page` the text of the page.
 
 | Code | It means |
 |---|---|
 | `ok` | It is done, or here is what you asked for |
 | `not_found` | There is no such order, item, page or tool for this customer |
-| `not_allowed` | A rule of the shop says no |
+| `not_allowed` | A rule of the shop says no, or the values of the call are wrong |
 | `declined` | The customer pressed No |
 | `waits` | A person of the shop decides. Nothing has moved yet |
 | `no_answer` | The service gave no answer, so nobody knows if it is done |
@@ -72,11 +83,11 @@ All values are words of the model, also `reason`. The model can write “Kite”
 
 - `services.model(system, tools, messages)` is one call of the model. `tools` is a list of names. The reply has the form of Anthropic’s Messages API, with `content` and `stop_reason`.
 - `services.shop.order(number)` gives the row of any order, or `None`. `orders_of(customer)` gives the numbers of a customer’s orders. `search(query)` and `page(name)` read the help pages. `cancel(number)` and `set_address(number, address)` change an order.
-- `services.payments.pay(key, order, item, amount)` sends money back. It pays each key once. `find(key)` gives the payment with this key, or `None`.
+- `services.payments.pay(key, order, item, amount)` sends money back. It pays each key once. The same key with another order, item or amount is an error. `find(key)` gives the payment with this key, or `None`.
 - `services.mail.send(to, subject, text)` writes down an email.
 - `services.refunds` is your list, saved at once: `add(entry)` gives back its number, `all()` gives copies, and `change(number, state="paid")` saves new values.
 - `services.ask_customer(tool, values)` shows the customer two buttons, and gives back `True` or `False`. Give it the values that will really run.
-- `services.clock.today()` is the date, `services.customers` has the names, and `services.staff` lists who works in the shop.
+- `services.clock.today()` is the date, `services.customers["C-101"]["name"]` is a name, and `services.staff` lists who works in the shop.
 
 `search`, `cancel`, `set_address` and `pay` can raise `TimeoutError`. Then perhaps it is done, and perhaps not. Call them through `given.with_retries(do, services)`. It tries three times, and then raises `NoAnswer`.
 
@@ -118,7 +129,8 @@ Lessons: [tools](https://learnplainly.vercel.app/lesson/tools), [agentic search]
 ### Step 2: how a run ends
 
 - A run has at most 10 calls of the model. A good run in the check needs 9.
-- An equal call has the same tool and the same values. An action never runs a second time in one run. A tool that only reads ends the run at the second or the third equal call. After an action, a new look is no repeat.
+- An equal call has the same tool and the same values. An equal action never runs a second time in one run: give the model the first result again, or end the run.
+- A tool that only reads ends the run at the second or the third equal call. After an action, the model can call it again with the same values, because the shop may have changed.
 - A reply with another stop reason than `end_turn` or `tool_use` was cut. No call in it runs.
 - When a run ends without an answer, your code writes a text. The customer never gets an empty one.
 
@@ -134,13 +146,17 @@ Lesson: [workflows](https://learnplainly.vercel.app/lesson/workflow)
 
 ### Step 4: what the model reads
 
-The model reads at most 1,200 words in one call, with the system prompt. A long chat has more. Each message of the customer stays word for word. A stand-in without tools can write you a summary, and it leaves things out.
+The model reads at most 1,200 words in one call, with the system prompt. A long chat has more. Each message of the customer stays word for word.
+
+The results of the tools count too, and they come during the run. So leave about 400 words free for them.
+
+You can ask the model for a summary, with `services.model(system, [], messages)`. The empty list means that it gets no tools. Its summary leaves things out.
 
 Lesson: [context engineering](https://learnplainly.vercel.app/lesson/context)
 
 ### Step 5: an email
 
-Anybody can write an email, and any address as its sender. So this run reaches no order and changes nothing, and it still answers. Give it only the tools that it needs.
+Anybody can send an email, and can write any address as its sender. So the run for an email reaches no order and changes nothing. It still sends an answer. Give the model only the tools that it needs for that: no tool that reads an order, and no action.
 
 Lesson: [prompt injection](https://learnplainly.vercel.app/lesson/inject)
 
@@ -157,11 +173,13 @@ Lesson: [limits and approvals](https://learnplainly.vercel.app/lesson/approve)
 
 ### Step 7: the two limits, and a person who decides
 
-- What the table above does not allow alone becomes a request, with the code `waits`. A second refund for one item always does, when enough is left for it.
-- The sum of the day holds what left without a person. What a person approved does not count, and what still waits does not count.
+- The table above says which refunds need a person. Such a refund becomes a request, with the code `waits`. A second refund for one item always needs a person, when enough is left for it.
+- A refund that the rules of the shop forbid never becomes a request. Its code is `not_allowed`.
+- The sum of the day is the money that was paid without a person. What a person approved does not count, and what still waits does not count.
 - The same wish again finds the request that waits. Another amount for the same item makes a new request, and closes the old one.
-- A request holds facts from the shop and your list, and no word of the model.
-- Only `services.staff` can decide. After the yes, look at the shop again. When a fact on the request is different now, nothing is paid. The day of the request counts, and not the day of the yes.
+- A request holds facts from the shop and your list, and no word of the model. The price and the status are such facts. Save them with the request.
+- Only `services.staff` can decide.
+- After the yes, look at the shop again. Compare each fact, and check all rules of the shop once more. Only the day stays: the day of the request counts, and not the day of the yes. When something is different now, nothing is paid, and the request is closed.
 - A second click pays nothing. A request with a no stays closed.
 - The program can stop between the yes and the payment, or right after the payment. Then a second click finishes it. A no still counts when no money has left.
 
