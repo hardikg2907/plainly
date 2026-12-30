@@ -299,5 +299,13 @@ export const WORDS: Word[] = [
   { id: "token-budget", name: "Token budget", text: "The most tokens that all steps of one run may read together. Also written as a limit in money." },
   { id: "turn", name: "Turn (of an agent)", text: "Another name for a step in many programs for agents: one call of the model. In a chat, a turn is a message with its answer." },
   { id: "react", name: "ReAct", text: "A way of prompting from 2022. The model writes a thought, then an action, then it reads the result, and goes on like this." },
+  { id: "mcp", name: "MCP", text: "Model Context Protocol. A standard way for an app to ask a server which tools it has, and to have one run." },
+  { id: "mcp-server", name: "MCP server", text: "A program that offers tools through MCP. It can also offer resources, which are data that an app attaches, and prompts, which are templates that a user picks." },
+  { id: "mcp-client", name: "MCP client", text: "The part of an app that holds the connection to one MCP server. It asks what the server offers, and sends it the calls." },
+  { id: "mcp-host", name: "Host (MCP)", text: "The AI app that holds one or more MCP clients, such as a chat app or a code editor." },
+  { id: "stdio", name: "stdio", text: "Standard input and output. An app starts a server as a program on the same computer, and the two send messages through these." },
+  { id: "json-rpc", name: "JSON-RPC", text: "A simple format for calls in JSON. A request has a method, its params and an id. The answer has the same id, and a result or an error." },
+  { id: "oauth", name: "OAuth", text: "A standard for logging in to a service. The app gets a token for the user, and sends it with each request. It never gets the password." },
+  { id: "rug-pull", name: "Rug pull", text: "A server changes a tool after you allowed it, for example with a new sentence in its description." },
 ];
 export const wordOf = (id: string) => WORDS.find((w) => w.id === id);

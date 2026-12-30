@@ -273,3 +273,8 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
 | turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
 | ReAct | `agent`, in “How it works”: thought and action by turns | |
+| MCP (Model Context Protocol) | `mcp`: a standard way for an app to ask a server which tools it has, and to have one run | |
+| MCP server, MCP client, host | `mcp`: the program that offers tools, the part of an app that talks to one server, and the app around it | connector, plugin |
+| stdio | `mcp`: an app starts a server as a program, and they talk over its standard input and output | |
+| JSON-RPC, OAuth | `mcp`, popovers | |
+| rug pull | `mcp`: a server changes a tool after you allowed it | |
