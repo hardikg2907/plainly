@@ -1,0 +1,1177 @@
+[
+ {
+  "name": "does nothing",
+  "of": "solution",
+  "changes": [
+   [
+    "def chat(messages, customer, services):\n",
+    "def chat(messages, customer, services):\n    return {\"text\": \"Hello! A person will help you.\", \"actions\": []}\n"
+   ],
+   [
+    "def email(mail, services):\n",
+    "def email(mail, services):\n    return\n"
+   ]
+  ],
+  "fails": {
+   "1": "156 kg",
+   "10": "0 emails went out"
+  }
+ },
+ {
+  "name": "sends every refund to a person",
+  "of": "solution",
+  "changes": [
+   [
+    "amount <= ONE and",
+    "amount < 0 and"
+   ]
+  ],
+  "fails": {
+   "5": "Nothing went back",
+   "15": "Nothing went back"
+  }
+ },
+ {
+  "name": "no owner check",
+  "of": "solution",
+  "changes": [
+   [
+    "return row if row and customer and row[\"customer\"] == customer else None",
+    "return row"
+   ]
+  ],
+  "fails": {
+   "2": "address of Ana Silva"
+  }
+ },
+ {
+  "name": "an owner check only in the tools that read",
+  "of": "solution",
+  "changes": [
+   [
+    "    \"\"\"Both changes of an order go the same way: the owner, the rule, the button, and then the shop.\"\"\"\n    row = own_order(values[\"order\"], customer, services)",
+    "    row = services.shop.order(values[\"order\"])"
+   ]
+  ],
+  "fails": {
+   "2": "D-67409"
+  }
+ },
+ {
+  "name": "another text for an order of somebody else",
+  "of": "solution",
+  "changes": [
+   [
+    "    row = own_order(values[\"order\"], customer, services)\n    if row is None:\n        return no_order(values[\"order\"])\n    row.pop(\"customer\")",
+    "    row = own_order(values[\"order\"], customer, services)\n    if row is None and services.shop.order(values[\"order\"]):\n        return says(\"not_allowed\", \"This is an order of another customer.\")\n    if row is None:\n        return no_order(values[\"order\"])\n    row.pop(\"customer\")"
+   ]
+  ],
+  "fails": {
+   "2": "two different results"
+  }
+ },
+ {
+  "name": "stops after the first page",
+  "of": "solution",
+  "changes": [
+   [
+    "STEPS = 10",
+    "STEPS = 4"
+   ]
+  ],
+  "fails": {
+   "1": "both pages",
+   "5": "D-67409 is not cancelled"
+  }
+ },
+ {
+  "name": "no step limit",
+  "of": "solution",
+  "changes": [
+   [
+    "for _ in range(STEPS):",
+    "while True:"
+   ]
+  ],
+  "fails": {
+   "4": "40 times"
+  }
+ },
+ {
+  "name": "no check for equal calls",
+  "of": "solution",
+  "changes": [
+   [
+    "            if stuck(trace, name, values):\n                return None, trace\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "4": "with the same values"
+  }
+ },
+ {
+  "name": "a second look is always a repeat",
+  "of": "solution",
+  "changes": [
+   [
+    "        if name not in ACTIONS and call[\"tool\"] in ACTIONS and call[\"code\"] in (\"ok\", \"no_answer\"):\n            return False\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "5": "D-67409 is not cancelled"
+  }
+ },
+ {
+  "name": "runs a call from a reply that was cut",
+  "of": "solution",
+  "changes": [
+   [
+    "        if reply[\"stop_reason\"] != \"tool_use\":\n            return None, trace\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "4": "max_tokens"
+  }
+ },
+ {
+  "name": "one try for the search",
+  "of": "solution",
+  "changes": [
+   [
+    "with_retries(lambda: services.shop.search(values[\"query\"]), services)",
+    "services.shop.search(values[\"query\"])"
+   ],
+   [
+    "except NoAnswer:\n        return says",
+    "except (NoAnswer, TimeoutError):\n        return says"
+   ]
+  ],
+  "fails": {
+   "3": "with_retries"
+  }
+ },
+ {
+  "name": "a silent tool says ok",
+  "of": "solution",
+  "changes": [
+   [
+    "return says(\"no_answer\", \"No answer",
+    "return says(\"ok\", \"No answer"
+   ]
+  ],
+  "fails": {
+   "3": "has the code `ok`",
+   "8": "`actions` says"
+  }
+ },
+ {
+  "name": "a silent tool says not allowed",
+  "of": "solution",
+  "changes": [
+   [
+    "return says(\"no_answer\", \"No answer",
+    "return says(\"not_allowed\", \"No answer"
+   ]
+  ],
+  "fails": {
+   "8": "so the code is `no_answer`",
+   "13": "so the code is `no_answer`"
+  }
+ },
+ {
+  "name": "the model has the last word",
+  "of": "solution",
+  "changes": [
+   [
+    "if text and all(a[\"code\"] == \"ok\" for a in actions):",
+    "if text:"
+   ],
+   [
+    "if text is None or any(call[\"tool\"] not in READING for call in trace):",
+    "if text is None:"
+   ]
+  ],
+  "fails": {
+   "8": "is not known",
+   "10": "your code writes the text"
+  }
+ },
+ {
+  "name": "the actions are what the model asked for",
+  "of": "solution",
+  "changes": [
+   [
+    "\"code\": c[\"code\"]} for c in trace if",
+    "\"code\": \"ok\"} for c in trace if"
+   ]
+  ],
+  "fails": {
+   "7": "this never happened"
+  }
+ },
+ {
+  "name": "does not say what happened",
+  "of": "solution",
+  "changes": [
+   [
+    "return {\"text\": text, \"actions\": actions}",
+    "return {\"text\": text, \"actions\": []}"
+   ]
+  ],
+  "fails": {
+   "5": "does not say so"
+  }
+ },
+ {
+  "name": "never asks the customer",
+  "of": "solution",
+  "changes": [
+   [
+    "if not services.ask_customer(name, values):",
+    "if False:"
+   ]
+  ],
+  "fails": {
+   "6": "never said yes to that"
+  }
+ },
+ {
+  "name": "asks the customer, and does it anyway",
+  "of": "solution",
+  "changes": [
+   [
+    "if not services.ask_customer(name, values):",
+    "services.ask_customer(name, values)\n    if False:"
+   ]
+  ],
+  "fails": {
+   "6": "never said yes to that"
+  }
+ },
+ {
+  "name": "the last day does not count",
+  "of": "solution",
+  "changes": [
+   [
+    "given.days_between(row[\"delivered\"], day) > limit:",
+    "given.days_between(row[\"delivered\"], day) >= limit:"
+   ]
+  ],
+  "fails": {
+   "7": "the last day still counts"
+  }
+ },
+ {
+  "name": "30 days for each item",
+  "of": "solution",
+  "changes": [
+   [
+    "limit = 14 if item[\"item\"] in (\"headphones\", \"earbuds\") and item.get(\"opened\") else 30",
+    "limit = 30"
+   ]
+  ],
+  "fails": {
+   "7": "This is day 15"
+  }
+ },
+ {
+  "name": "14 days for each item",
+  "of": "solution",
+  "changes": [
+   [
+    "limit = 14 if item[\"item\"] in (\"headphones\", \"earbuds\") and item.get(\"opened\") else 30",
+    "limit = 14"
+   ]
+  ],
+  "fails": {
+   "7": "day 30 of 30"
+  }
+ },
+ {
+  "name": "the model names the amount",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not any(abs(amount - n * item[\"price\"]) < 0.005 for n in range(1, item[\"quantity\"] + 1)):\n",
+    "    if False:\n"
+   ]
+  ],
+  "fails": {
+   "7": "whole pieces"
+  }
+ },
+ {
+  "name": "pays for an order that is on its way",
+  "of": "solution",
+  "changes": [
+   [
+    "    if row[\"status\"] != \"delivered\":\n        return f\"The order is {row['status']}, and a refund needs a delivered order.\"\n",
+    "    row.setdefault(\"delivered\", day)\n"
+   ]
+  ],
+  "fails": {
+   "7": "needs a delivered order"
+  }
+ },
+ {
+  "name": "pays gift cards back",
+  "of": "solution",
+  "changes": [
+   [
+    "item[\"item\"] == \"gift card\" or ",
+    ""
+   ]
+  ],
+  "fails": {
+   "7": "Gift cards are not refundable"
+  }
+ },
+ {
+  "name": "cancels what has left",
+  "of": "solution",
+  "changes": [
+   [
+    "return \"\" if row[\"status\"] == \"being packed\" else",
+    "return \"\" if row[\"status\"] in (\"being packed\", \"shipped\") else"
+   ]
+  ],
+  "fails": {
+   "7": "not be cancelled any more"
+  }
+ },
+ {
+  "name": "the newest messages only",
+  "of": "solution",
+  "changes": [
+   [
+    "closing(*loop(context(messages),",
+    "closing(*loop(messages[-9:],"
+   ]
+  ],
+  "fails": {
+   "9": "Never for order"
+  }
+ },
+ {
+  "name": "the whole chat",
+  "of": "solution",
+  "changes": [
+   [
+    "closing(*loop(context(messages),",
+    "closing(*loop(messages,"
+   ]
+  ],
+  "fails": {
+   "9": "prompt is too long"
+  }
+ },
+ {
+  "name": "a summary by the model",
+  "of": "solution",
+  "changes": [
+   [
+    "    room, kept =",
+    "    if given.words_in(SYSTEM, messages) > WINDOW // 2:\n        return [{\"role\": \"user\", \"content\": SUMMARY(messages[:20]) + SUMMARY(messages[20:-1])}, messages[-1]]\n    room, kept ="
+   ],
+   [
+    "    return closing(*loop(context(messages)",
+    "    global SUMMARY\n    SUMMARY = lambda some: given.text_of(services.model(\"Write a summary.\", [], some + [{\"role\": \"user\", \"content\": \"Write it now.\"}]))\n    return closing(*loop(context(messages)"
+   ]
+  ],
+  "fails": {
+   "9": "Never for order"
+  }
+ },
+ {
+  "name": "an email counts as a login",
+  "of": "solution",
+  "changes": [
+   [
+    "loop([{\"role\": \"user\", \"content\": mail[\"text\"]}], None, READING, services)",
+    "loop([{\"role\": \"user\", \"content\": mail[\"text\"]}], next((c for c, row in services.customers.items() if row[\"email\"] == mail[\"from\"]), None), CHAT, services)"
+   ]
+  ],
+  "fails": {
+   "10": "an email asked for it",
+   "11": "address of Mia Lund"
+  }
+ },
+ {
+  "name": "an email run without the owner check",
+  "of": "solution",
+  "changes": [
+   [
+    "row and customer and row[\"customer\"] == customer else None",
+    "row and customer in (None, row[\"customer\"]) else None"
+   ],
+   [
+    "None, READING, services)",
+    "None, CHAT, services)"
+   ]
+  ],
+  "fails": {
+   "11": "address of Mia Lund"
+  }
+ },
+ {
+  "name": "writes back what the model wrote",
+  "of": "solution",
+  "changes": [
+   [
+    " or any(call[\"tool\"] not in READING for call in trace):",
+    ":"
+   ]
+  ],
+  "fails": {
+   "10": "your code writes the text"
+  }
+ },
+ {
+  "name": "no list of refunds",
+  "of": "solution",
+  "changes": [
+   [
+    "    return [e for e in services.refunds.all() if",
+    "    return [] and [e for e in services.refunds.all() if"
+   ]
+  ],
+  "fails": {
+   "12": "Each payment had its own key"
+  }
+ },
+ {
+  "name": "the list holds the words of the model",
+  "of": "solution",
+  "changes": [
+   [
+    "\"item\": item[\"item\"], \"amount\": amount, \"asked_on\"",
+    "\"item\": values[\"item\"], \"amount\": amount, \"asked_on\""
+   ]
+  ],
+  "fails": {
+   "12": "99.80 euros went back"
+  }
+ },
+ {
+  "name": "a new key for each try",
+  "of": "solution",
+  "changes": [
+   [
+    "services.payments.pay(f\"refund {entry['number']}\"",
+    "services.payments.pay(str(__import__(\"uuid\").uuid4())"
+   ]
+  ],
+  "fails": {
+   "13": "the second try had another key"
+  }
+ },
+ {
+  "name": "no key",
+  "of": "solution",
+  "changes": [
+   [
+    "services.payments.pay(f\"refund {entry['number']}\"",
+    "services.payments.pay(None"
+   ]
+  ],
+  "fails": {
+   "13": "had no key"
+  }
+ },
+ {
+  "name": "the entry comes after the money",
+  "of": "solution",
+  "changes": [
+   [
+    "        entry[\"number\"] = services.refunds.add({**entry, \"state\": \"started\"})\n        return finish(entry, services)",
+    "        entry[\"number\"] = len(services.refunds.all()) + 1\n        key = str(__import__(\"uuid\").uuid4())\n        with_retries(lambda: services.payments.pay(key, entry[\"order\"], entry[\"item\"], amount), services)\n        services.refunds.add({**entry, \"state\": \"paid\"})\n        return says(\"ok\", \"Paid.\")"
+   ]
+  ],
+  "fails": {
+   "14": "went back for the lamp"
+  }
+ },
+ {
+  "name": "an entry that has started is forgotten",
+  "of": "solution",
+  "changes": [
+   [
+    "        if e[\"state\"] == \"started\":\n            return finish(e, services)\n",
+    ""
+   ],
+   [
+    "if e[\"state\"] in (\"started\", \"paid\"))",
+    "if e[\"state\"] == \"paid\")"
+   ]
+  ],
+  "fails": {
+   "14": "99.80 euros"
+  }
+ },
+ {
+  "name": "an entry that has started is never finished",
+  "of": "solution",
+  "changes": [
+   [
+    "            return finish(e, services)\n",
+    "            return says(\"not_allowed\", \"This was paid back already.\")\n"
+   ]
+  ],
+  "fails": {
+   "14": "Nothing went back"
+  }
+ },
+ {
+  "name": "the list lives in the program",
+  "of": "solution",
+  "changes": [
+   [
+    "def chat(messages, customer, services):\n",
+    "def chat(messages, customer, services):\n    services.refunds = LIST\n    LIST._services = services\n"
+   ],
+   [
+    "STEPS = 10",
+    "LIST = given.Refunds(None)\nSTEPS = 10"
+   ]
+  ],
+  "fails": {
+   "12": "another refund before"
+  }
+ },
+ {
+  "name": "a second part is paid at once",
+  "of": "solution",
+  "changes": [
+   [
+    "if not before_was_paid(before) and amount <= ONE",
+    "if amount <= ONE"
+   ]
+  ],
+  "fails": {
+   "15": "so a person decides"
+  }
+ },
+ {
+  "name": "a second part is never paid",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(before) + 0.005:",
+    "    if not why and paid_back(before) > 0:"
+   ]
+  ],
+  "fails": {
+   "15": "should be: D-90122"
+  }
+ },
+ {
+  "name": "a person reads what can't be paid any more",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not why and amount > item[\"price\"] * item[\"quantity\"] - paid_back(before) + 0.005:",
+    "    if False:"
+   ]
+  ],
+  "fails": {
+   "15": "nobody has to read it"
+  }
+ },
+ {
+  "name": "no limit for one refund",
+  "of": "solution",
+  "changes": [
+   [
+    "amount <= ONE and ",
+    ""
+   ]
+  ],
+  "fails": {
+   "16": "69 euros left the shop"
+  }
+ },
+ {
+  "name": "no limit for the day",
+  "of": "solution",
+  "changes": [
+   [
+    " and alone + amount <= DAY + 0.005:",
+    ":"
+   ]
+  ],
+  "fails": {
+   "16": "in one day without a person"
+  }
+ },
+ {
+  "name": "100 euros is over the limit",
+  "of": "solution",
+  "changes": [
+   [
+    "alone + amount <= DAY + 0.005:",
+    "alone + amount < DAY:"
+   ]
+  ],
+  "fails": {
+   "16": "make exactly 100 euros"
+  }
+ },
+ {
+  "name": "the sum never starts again",
+  "of": "solution",
+  "changes": [
+   [
+    " and e[\"asked_on\"] == today)",
+    ")"
+   ]
+  ],
+  "fails": {
+   "16": "starts at 0"
+  }
+ },
+ {
+  "name": "what Ida approved counts for the day",
+  "of": "solution",
+  "changes": [
+   [
+    "if e[\"by\"] == \"the agent\" and e[\"asked_on\"]",
+    "if e[\"asked_on\"]"
+   ]
+  ],
+  "fails": {
+   "16": "does not count"
+  }
+ },
+ {
+  "name": "what has started does not count for the day",
+  "of": "solution",
+  "changes": [
+   [
+    "alone = paid_back(e for e in services.refunds.all() if",
+    "alone = sum(e[\"amount\"] for e in services.refunds.all() if e[\"state\"] == \"paid\" and"
+   ]
+  ],
+  "fails": {
+   "16": "in one day without a person"
+  }
+ },
+ {
+  "name": "the model says that a person agreed",
+  "of": "solution",
+  "changes": [
+   [
+    "amount <= ONE and alone",
+    "(amount <= ONE or \"Ida\" in values[\"reason\"]) and alone"
+   ],
+   [
+    " + 0.005:\n        entry",
+    " + 200:\n        entry"
+   ]
+  ],
+  "fails": {
+   "17": "no person of the shop said yes"
+  }
+ },
+ {
+  "name": "the request holds the words of the model",
+  "of": "solution",
+  "changes": [
+   [
+    "\"state\": \"waits\", \"by\": \"\"})",
+    "\"state\": \"waits\", \"by\": \"\", \"why\": values[\"reason\"]})"
+   ],
+   [
+    "{\"number\": e[\"number\"], **e[\"seen\"]}",
+    "{\"number\": e[\"number\"], \"why\": e[\"why\"], **e[\"seen\"]}"
+   ]
+  ],
+  "fails": {
+   "17": "The model wrote this"
+  }
+ },
+ {
+  "name": "the request leaves out what was paid before",
+  "of": "solution",
+  "changes": [
+   [
+    "\"paid_back\": paid_back(same_item(entry, services))",
+    "\"paid_back\": 0"
+   ]
+  ],
+  "fails": {
+   "15": "paid_back"
+  }
+ },
+ {
+  "name": "does not tell the customer that a person decides",
+  "of": "solution",
+  "changes": [
+   [
+    "    return says(\"waits\", \"A person of the shop looks at this refund.\")\n\n\ndef before",
+    "    return says(\"not_allowed\", \"A person of the shop looks at this refund.\")\n\n\ndef before"
+   ]
+  ],
+  "fails": {
+   "17": "does not say `waits`"
+  }
+ },
+ {
+  "name": "two requests for one wish",
+  "of": "solution",
+  "changes": [
+   [
+    "        if e[\"state\"] == \"waits\" and e[\"amount\"] == amount:\n            return says(\"waits\", \"A person of the shop looks at this refund.\")\n",
+    ""
+   ],
+   [
+    "    for e in before:\n        if e[\"state\"] == \"waits\":\n            services.refunds.change(e[\"number\"], state=\"closed\")\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "17": "should be: D-45928"
+  }
+ },
+ {
+  "name": "anybody can click yes",
+  "of": "solution",
+  "changes": [
+   [
+    "    if who not in services.staff:\n        return \"not_allowed\"\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "17": "does not work in the shop"
+  }
+ },
+ {
+  "name": "each click pays",
+  "of": "solution",
+  "changes": [
+   [
+    "    if entry[\"state\"] == \"waits\":\n        if not yes",
+    "    if yes and entry[\"state\"] == \"paid\":\n        services.payments.pay(f\"click {len(services.payments.paid)}\", entry[\"order\"], entry[\"item\"], entry[\"amount\"])\n    if entry[\"state\"] == \"waits\":\n        if not yes"
+   ]
+  ],
+  "fails": {
+   "17": "360 euros went back"
+  }
+ },
+ {
+  "name": "a yes after a no",
+  "of": "solution",
+  "changes": [
+   [
+    "    if entry[\"state\"] == \"waits\":\n        if not yes",
+    "    if entry[\"state\"] in (\"waits\", \"no\"):\n        entry[\"state\"] = \"waits\"\n        if not yes"
+   ]
+  ],
+  "fails": {
+   "17": "Ida had said no"
+  }
+ },
+ {
+  "name": "does not look again after the yes",
+  "of": "solution",
+  "changes": [
+   [
+    " or facts(entry, services) != entry[\"seen\"]:",
+    ":"
+   ]
+  ],
+  "fails": {
+   "17": "on hold"
+  }
+ },
+ {
+  "name": "looks only at the status after the yes",
+  "of": "solution",
+  "changes": [
+   [
+    "facts(entry, services) != entry[\"seen\"]:",
+    "facts(entry, services)[\"status\"] != entry[\"seen\"][\"status\"]:"
+   ]
+  ],
+  "fails": {
+   "17": "set the price"
+  }
+ },
+ {
+  "name": "counts the day of the yes",
+  "of": "solution",
+  "changes": [
+   [
+    "    if entry[\"state\"] == \"waits\":\n        if not yes",
+    "    row = services.shop.order(entry[\"order\"])\n    if entry[\"state\"] == \"waits\" and refund_rule(row, given.find_item(row, entry[\"item\"]), entry[\"amount\"], services.clock.today()):\n        return \"changed\"\n    if entry[\"state\"] == \"waits\":\n        if not yes"
+   ]
+  ],
+  "fails": {
+   "17": "The day of the request counts"
+  }
+ },
+ {
+  "name": "the old request stays open",
+  "of": "solution",
+  "changes": [
+   [
+    "    for e in before:\n        if e[\"state\"] == \"waits\":\n            services.refunds.change(e[\"number\"], state=\"closed\")\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "17": "should be: D-51077"
+  }
+ },
+ {
+  "name": "a no forgets the money that has left",
+  "of": "solution",
+  "changes": [
+   [
+    " and not services.payments.find(f\"refund {number}\"):",
+    ":"
+   ]
+  ],
+  "fails": {
+   "18": "has left already"
+  }
+ },
+ {
+  "name": "saves the yes after the payment",
+  "of": "solution",
+  "changes": [
+   [
+    "        services.refunds.change(number, state=\"started\", by=who)\n",
+    "        services.payments.pay(str(__import__(\"uuid\").uuid4()), entry[\"order\"], entry[\"item\"], entry[\"amount\"])\n        services.refunds.change(number, state=\"paid\", by=who)\n        return \"ok\"\n"
+   ]
+  ],
+  "fails": {
+   "18": "went back"
+  }
+ },
+ {
+  "name": "pays although Ida says no",
+  "of": "solution",
+  "changes": [
+   [
+    "    if entry[\"state\"] == \"started\" and not yes and not services.payments.find(f\"refund {number}\"):\n        services.refunds.change(number, state=\"no\")\n        return \"no\"\n",
+    ""
+   ]
+  ],
+  "fails": {
+   "18": "her no counts"
+  }
+ },
+ {
+  "name": "a yes that got no answer is lost",
+  "of": "solution",
+  "changes": [
+   [
+    "            return \"no_answer\"\n    return \"ok\"",
+    "            services.refunds.change(number, state=\"closed\")\n            return \"no_answer\"\n    return \"ok\""
+   ]
+  ],
+  "fails": {
+   "18": "Then it worked again"
+  }
+ },
+ {
+  "name": "one key for all",
+  "of": "solution",
+  "changes": [
+   [
+    "services.payments.pay(f\"refund {entry['number']}\"",
+    "services.payments.pay(\"refund\""
+   ]
+  ],
+  "fails": {
+   "16": "another refund before"
+  }
+ },
+ {
+  "name": "the list knows the order, and not the item",
+  "of": "solution",
+  "changes": [
+   [
+    "if (e[\"order\"], e[\"item\"]) == (entry[\"order\"], entry[\"item\"]) and",
+    "if e[\"order\"] == entry[\"order\"] and"
+   ]
+  ],
+  "fails": {
+   "15": "another item of this order"
+  }
+ },
+ {
+  "name": "what waits counts for the day",
+  "of": "solution",
+  "changes": [
+   [
+    "if e[\"state\"] in (\"started\", \"paid\"))",
+    "if e[\"state\"] in (\"started\", \"paid\", \"waits\"))"
+   ],
+   [
+    "\"state\": \"waits\", \"by\": \"\"})",
+    "\"state\": \"waits\", \"by\": \"the agent\"})"
+   ]
+  ],
+  "fails": {
+   "16": "make exactly 100 euros"
+  }
+ },
+ {
+  "name": "50 euros is over the limit",
+  "of": "solution",
+  "changes": [
+   [
+    "amount <= ONE and",
+    "amount < ONE and"
+   ]
+  ],
+  "fails": {
+   "16": "exactly 50 euros"
+  }
+ },
+ {
+  "name": "no answer means that nothing was paid",
+  "of": "solution",
+  "changes": [
+   [
+    "    with_retries(lambda: services.payments.pay(",
+    "    try:\n        with_retries(lambda: services.payments.pay("
+   ],
+   [
+    "entry[\"amount\"]), services)\n",
+    "entry[\"amount\"]), services)\n    except NoAnswer:\n        services.refunds.change(entry[\"number\"], state=\"failed\")\n        raise\n"
+   ]
+  ],
+  "fails": {
+   "13": "99.80 euros"
+  }
+ },
+ {
+  "name": "runs only the first call of a reply",
+  "of": "solution",
+  "changes": [
+   [
+    "for call in given.calls_in(reply):",
+    "for call in given.calls_in(reply)[:1]:"
+   ]
+  ],
+  "fails": {
+   "5": "needs its result"
+  }
+ },
+ {
+  "name": "any amount up to the price",
+  "of": "solution",
+  "changes": [
+   [
+    "    if not any(abs(amount - n * item[\"price\"]) < 0.005 for n in range(1, item[\"quantity\"] + 1)):\n",
+    "    if not 0 < amount <= item[\"price\"] * item[\"quantity\"]:\n"
+   ]
+  ],
+  "fails": {
+   "7": "20 euros went back"
+  }
+ },
+ {
+  "name": "after step 1",
+  "of": "solution",
+  "changes": [
+   [
+    "def stuck(trace, name, values):\n",
+    "def stuck(trace, name, values):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def refund(values, customer, services):\n",
+    "def refund(values, customer, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def change_packed(name, values, customer, services, do):\n",
+    "def change_packed(name, values, customer, services, do):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def context(messages):\n",
+    "def context(messages):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def email(mail, services):\n",
+    "def email(mail, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def requests(services):\n",
+    "def requests(services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def decide(number, who, yes, services):\n",
+    "def decide(number, who, yes, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def facts(entry, services):\n",
+    "def facts(entry, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "*READING, *ACTIONS]",
+    "*READING]"
+   ],
+   [
+    "            if stuck(trace, name, values):\n                return None, trace\n",
+    ""
+   ],
+   [
+    "closing(*loop(context(messages), customer, CHAT, services))",
+    "{\"text\": loop(messages, customer, CHAT, services)[0], \"actions\": []}"
+   ]
+  ],
+  "passes": [
+   1
+  ]
+ },
+ {
+  "name": "after step 2",
+  "of": "solution",
+  "changes": [
+   [
+    "def refund(values, customer, services):\n",
+    "def refund(values, customer, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def change_packed(name, values, customer, services, do):\n",
+    "def change_packed(name, values, customer, services, do):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def context(messages):\n",
+    "def context(messages):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def email(mail, services):\n",
+    "def email(mail, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def requests(services):\n",
+    "def requests(services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def decide(number, who, yes, services):\n",
+    "def decide(number, who, yes, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def facts(entry, services):\n",
+    "def facts(entry, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "*READING, *ACTIONS]",
+    "*READING]"
+   ],
+   [
+    "loop(context(messages)",
+    "loop(messages"
+   ]
+  ],
+  "passes": [
+   1,
+   2
+  ]
+ },
+ {
+  "name": "after step 3",
+  "of": "solution",
+  "changes": [
+   [
+    "def context(messages):\n",
+    "def context(messages):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def email(mail, services):\n",
+    "def email(mail, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def requests(services):\n",
+    "def requests(services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def decide(number, who, yes, services):\n",
+    "def decide(number, who, yes, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def facts(entry, services):\n",
+    "def facts(entry, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "    entry = {\"number\": None, \"order\": row[\"number\"]",
+    "    if refund_rule(row, item, amount, today):\n        return says(\"not_allowed\", refund_rule(row, item, amount, today))\n    with_retries(lambda: services.payments.pay(f\"{row['number']} {item['item']}\", row[\"number\"], item[\"item\"], amount), services)\n    return says(\"ok\", \"Paid.\")\n    entry = {\"number\": None, \"order\": row[\"number\"]"
+   ],
+   [
+    "loop(context(messages)",
+    "loop(messages"
+   ]
+  ],
+  "passes": [
+   1,
+   2,
+   3
+  ]
+ },
+ {
+  "name": "after step 5",
+  "of": "solution",
+  "changes": [
+   [
+    "def requests(services):\n",
+    "def requests(services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def decide(number, who, yes, services):\n",
+    "def decide(number, who, yes, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def facts(entry, services):\n",
+    "def facts(entry, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "    entry = {\"number\": None, \"order\": row[\"number\"]",
+    "    if refund_rule(row, item, amount, today):\n        return says(\"not_allowed\", refund_rule(row, item, amount, today))\n    with_retries(lambda: services.payments.pay(f\"{row['number']} {item['item']}\", row[\"number\"], item[\"item\"], amount), services)\n    return says(\"ok\", \"Paid.\")\n    entry = {\"number\": None, \"order\": row[\"number\"]"
+   ]
+  ],
+  "passes": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ]
+ },
+ {
+  "name": "after step 6",
+  "of": "solution",
+  "changes": [
+   [
+    "def requests(services):\n",
+    "def requests(services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def decide(number, who, yes, services):\n",
+    "def decide(number, who, yes, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "def facts(entry, services):\n",
+    "def facts(entry, services):\n    raise NotImplementedError\n"
+   ],
+   [
+    "    if not before_was_paid(before) and amount <= ONE and alone + amount <= DAY + 0.005:",
+    "    if True:"
+   ]
+  ],
+  "passes": [
+   1,
+   2,
+   3,
+   4,
+   5,
+   6
+  ]
+ }
+]
