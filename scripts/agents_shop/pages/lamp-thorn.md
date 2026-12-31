@@ -1,0 +1,4 @@
+# Thorn table lamp
+
+## Details
+The Thorn is a table lamp for the home and the office. It works with bulb B-32.

@@ -106,7 +106,7 @@ export default function Practice() {
               <>
                 <div className={c.drills.length ? "mt-4" : undefined}>
                   <h3 tabIndex={-1} data-arrive className="type-section">Projects to build</h3>
-                  <p className="text-muted-foreground">A drill trains one step. A project makes you join all the steps, and you see what fails on real text. These use all the lessons of the chapter.</p>
+                  <p className="text-muted-foreground">A drill trains one step. A project makes you join all the steps, and you see what fails on real text. These come after the lessons of the chapter.</p>
                 </div>
                 <List>{c.projects.map((x) => <ProjectRow key={x.id} p={p} project={x} />)}</List>
               </>

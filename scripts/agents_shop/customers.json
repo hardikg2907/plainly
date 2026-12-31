@@ -1,0 +1,34 @@
+{
+ "C-101": {
+  "name": "Ana Silva",
+  "email": "ana@example.com"
+ },
+ "C-102": {
+  "name": "Ben Koch",
+  "email": "ben@example.com"
+ },
+ "C-106": {
+  "name": "Mia Lund",
+  "email": "mia@example.com"
+ },
+ "C-108": {
+  "name": "Raj Patel",
+  "email": "raj@example.com"
+ },
+ "C-120": {
+  "name": "Eva Berg",
+  "email": "eva@example.com"
+ },
+ "C-201": {
+  "name": "Tom Reed",
+  "email": "tom@example.com"
+ },
+ "C-216": {
+  "name": "Lea Novak",
+  "email": "lea@example.com"
+ },
+ "C-217": {
+  "name": "Omar Aziz",
+  "email": "omar@example.com"
+ }
+}

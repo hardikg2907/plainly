@@ -133,7 +133,7 @@ The report shows, for each step that changed, the fault, and the old and the new
 - [ ] All of a count is explained: “27 were sent back, 5 of this kind, 9 of that kind” makes the reader ask about the other 13.
 - [ ] When several tries were measured, the text says how many, and shows one that did not help. A rule that we chose after we saw the results is tried on new data, or the text says so.
 - [ ] A share from few cases gets its range. “Over the limit” is said of the measured share, and “yes” only when the whole range is over it.
-- [ ] A method says when it stops working, and a check says what it does not stop. No build moves money or deletes data before a person agrees.
+- [ ] A method says when it stops working, and a check says what it does not stop. No build moves money or deletes data before a person agrees, unless it stays inside a limit that a person has set.
 - [ ] The build also gets bad input: a missing field, nothing found, a division by zero.
 - [ ] An idea has at most about eight thoughts before its question, and two questions never follow each other. In a guess, all options have the same form.
 - [ ] The lessons next to a new one still say the right thing about “the last lesson” and “the next lesson”.
@@ -181,3 +181,5 @@ Open the report of `npm run play` and look at one screen at a time. Small pictur
 A check that you did by hand twice belongs into one of these commands.
 
 **Measurements** use a small model on the own machine, in Ollama: `qwen3.5:2b` for answers and `embeddinggemma` for embeddings. Start Ollama for the measurement, and stop it after it. Nobody measures with a paid service. Each script in `scripts/` writes a file in `src/data/`, and says in its first lines how to run it. It keeps the answers of the model in that file, and asks the model again only with `--ask`. So everybody can run it with Ollama off and get the same file. Large downloads go to `~/.cache/plainly-measure/<name>/`.
+
+The agent lessons are the exception: their raw answers are not in the repo. `scripts/agents_runs/README.md` says how to repeat those runs in the shop of `scripts/agents_shop/`, and where their measure scripts read the answers.

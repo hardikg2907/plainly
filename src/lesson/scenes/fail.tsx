@@ -1,9 +1,9 @@
 import { ArrowRightIcon, BanIcon, CheckIcon, ClockIcon, RotateCwIcon, Undo2Icon, UserRoundIcon, XIcon } from "lucide-react";
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { End, Json, Line, Route } from "./api-parts";
+import { Json, Line, Route } from "./api-parts";
 import { APP_TRIES, APPS, CAPACITY, CALL_TOKENS, DOUBLED, DOUBLED_BUSY, DOWN, FIXED, HAND, HAND_FIT, HAND_LATE, JITTER, LAYERED, LIB_MINUTES, LIB_MONEY_TRIES, LIB_TRIES, ONE_LAYER, REQUEST_LIMIT, SEEDS, SHARED_SERVED, TOKEN_LIMIT, TRIES } from "./fail.data";
-import { BOXED, Col as Column, Down } from "./parts";
+import { BOXED, Col as Column, Down, End } from "./parts";
 import { Ask, Bars, now, Paper, range, Reply, Title, wait } from "./shapes";
 
 const n = (x: number) => x.toLocaleString("en-US");

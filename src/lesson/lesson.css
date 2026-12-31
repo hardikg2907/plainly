@@ -24,6 +24,8 @@
 .lesson-fill { display: flex; padding: 0; overflow: hidden; }
 .lesson-fill .lesson-inner { max-width: 66rem; }
 .lesson-fill .look, .lesson-fill .look-size, .lesson-fill .lesson-stage { height: 100%; }
+/* In a wide step, the words stand under the picture and have different heights. */
+.lesson-wide .lesson-middle:has([data-stay]) > * { margin-top: 0; }
 .lesson-inner { width: 100%; max-width: 55rem; margin-inline: auto; }
 .lesson-page { flex: 1; }
 
@@ -139,6 +141,8 @@
   .lesson-sides.lesson-story:has(.lesson-try) > .lesson-text { min-height: 0; }
   .lesson-look-only .lesson-pipe { display: none; }
   .lesson-look-only .look { margin-top: 0; }
+  /* The words of a step have different heights. A picture that stays in its place starts at the top, so they do not move it. */
+  .lesson-middle:has([data-stay]) > * { margin-top: 0; }
   .lesson-title { font-size: 1.5rem; margin-bottom: 0.5rem; }
   .lesson-ask { font-size: 1.4375rem; }
   .lesson-text .type-teach { font-size: 1.125rem; line-height: 1.5; }

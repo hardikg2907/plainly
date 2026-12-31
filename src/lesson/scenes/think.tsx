@@ -599,7 +599,7 @@ export function ThinkWhole({ at }: { at: number }) {
   return (
     <div className="mx-auto flex w-full max-w-[70em] flex-col items-stretch gap-[0.15em] min-[900px]:flex-row min-[900px]:items-stretch min-[900px]:gap-[0.4em] min-[900px]:text-[1.25em]">
       <Stage name="the message" icon={MessageSquareIcon} at={at} from={0} to={0}>
-        <p>“My desk and my lamp came 25 days ago. Can both go back, and what does it cost?”</p>
+        <p>“My lamp and my earbuds came 25 days ago, and I opened both. Can they go back?”</p>
       </Stage>
       <Arrow />
       <Stage name="a first call" icon={ListTreeIcon} at={at} from={1} to={1}>
@@ -615,12 +615,12 @@ export function ThinkWhole({ at }: { at: number }) {
       <Stage name="the model" icon={CpuIcon} at={at} from={4} to={4}>
         <Cells runs={[{ look: "think", n: 40 }, { look: "out", n: 8 }]} columns={16} cell={0.55} label="thinking, then the answer" />
         <Looks names={{ think: "thinking", out: "answer" }} />
-        <p className="sc-in">say: “Only the lamp. A label costs 5 euros.”</p>
+        <p className="sc-in">say: “Only the lamp. Opened earbuds have 14 days.”</p>
       </Stage>
       <Arrow />
       <Stage name="your code" icon={CodeIcon} at={at} from={5} to={6}>
         <Say tone="ok">stop reason: end_turn</Say>
-        {at >= 6 ? <><p className="sc-in">25 days: lamp ≤ 30, desk &gt; 21</p><Say tone="ok" ms={350}>agrees</Say></> : null}
+        {at >= 6 ? <><p className="sc-in">25 days: lamp ≤ 30, earbuds &gt; 14</p><Say tone="ok" ms={350}>agrees</Say></> : null}
       </Stage>
     </div>
   );

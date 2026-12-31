@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { cn } from "@/lib/utils";
-import { BOXED } from "./parts";
+import { End } from "./parts";
 import { now, wait } from "./shapes";
 
 // One call to a model, in two shapes: who talks to whom, and the request or the reply as JSON.
@@ -15,10 +15,6 @@ export const Line = ({ way, label, ms = 0 }: { way: "right" | "left"; label?: Re
       <span className={cn("sc-fade absolute top-[0.05em] size-0 border-y-[0.3em] border-y-transparent", way === "right" ? "right-0 border-l-[0.5em] border-l-foreground" : "left-0 border-r-[0.5em] border-r-foreground")} style={wait(ms + 350)} />
     </span>
   </span>
-);
-
-export const End = ({ children, on, className }: { children: ReactNode; on?: boolean; className?: string }) => (
-  <span className={cn(BOXED, "shrink-0 text-center font-semibold", on && "border-[1.5px] border-foreground bg-accent", className)}>{children}</span>
 );
 
 /** The two ends of a call. A request goes right and a reply goes left. With `there` false, the provider keeps its room. */
@@ -41,8 +37,8 @@ export interface Field {
   gone?: boolean;
 }
 
-/** A request or a reply as JSON. A lit field stands in full, in a frame. The others stay short, and each keeps its place. */
-export const Json = ({ title, fields, className }: { title?: ReactNode; fields: Field[]; className?: string }) => {
+/** A request or a reply as JSON. A lit field stands in full, in a frame. The others stay short, and each keeps its place. A field with the name "..." is a line for all that the picture leaves out. */
+export const Json = ({ title, fields, indent, className }: { title?: ReactNode; fields: Field[]; indent?: boolean; className?: string }) => {
   // A line that is taken out is not part of the JSON, so the field before it has no comma.
   const last = fields.map((f) => !f.gone).lastIndexOf(true);
   return (
@@ -51,8 +47,8 @@ export const Json = ({ title, fields, className }: { title?: ReactNode; fields: 
       <div className="font-mono text-[max(var(--smallest),0.85em)] leading-snug">
         <p className="px-[0.9em]">{"{"}</p>
         {fields.map((f, i) => (
-          <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", f.lit && "border-foreground bg-accent", f.lit && fields[i - 1]?.lit && "mt-[0.2em]", f.gone && "text-muted-foreground line-through")}>
-            <span className={cn(f.lit && "font-bold")}>"{f.name}"</span>: {f.lit ? f.value : (f.less ?? f.value)}{i < last ? "," : null}
+          <div key={f.name} {...now(!!f.lit)} className={cn("mx-[0.3em] rounded border-[1.5px] border-transparent py-[0.1em] pr-[0.4em] pl-[3ch] -indent-[2ch]", indent && "pl-[4.5ch]", f.lit && "border-foreground bg-accent", f.lit && fields[i - 1]?.lit && "mt-[0.2em]", f.gone && "text-muted-foreground line-through")}>
+            {f.name === "..." ? "..." : <><span className={cn(f.lit && "font-bold")}>"{f.name}"</span>: {f.lit ? f.value : (f.less ?? f.value)}{i < last ? "," : null}</>}
           </div>
         ))}
         <p className="px-[0.9em]">{"}"}</p>

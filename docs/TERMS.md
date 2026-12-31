@@ -62,7 +62,7 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | rule of three | `measure`, after an interval of 100% to 100% | |
 | grounded, faithfulness, citation, distractor, wrong refusal | `grounded` | |
 | trace | `grounded`: a saved record of each step of one question | log (for this record) |
-| prompt injection | `grounded`, one thought. A later lesson has the details | an order in a page |
+| prompt injection | `grounded`, one thought. `inject` has the details | an order in a page |
 | follow-up question | `chat`: a message that needs the messages before it | second question |
 | standalone question | `chat`: one that makes sense alone | full question, complete query |
 | query rewriting | `chat`: a second call to a language model before the search | cleaning the question |
@@ -254,3 +254,78 @@ Plain language **explains** a term. It never **replaces** it. A reader who finis
 | sample size | `abtest`: the number of users in each group, chosen before the start | |
 | peeking | `abtest`, in “How it works”: looking again and again, and stopping at the first winner | |
 | sequential test | `abtest`, one thought: a test with a stricter limit, made for many looks | |
+| tool | `tools`: a function that the model may ask for. Use “program” for software | function (for the thing in the field `tools`), plugin |
+| tool definition | `tools`: the name, the description and the schema of a tool | tool schema (for all three together) |
+| tool call | `tools`: the part of a reply that asks for a tool. Nothing has run yet | request, command |
+| tool result | `tools`: what your code sends back for a call | answer, output |
+| tool calling (function calling) | `tools`: the model asks, your code runs | tool use (once explained) |
+| round | `tools`: a tool call, its run, its result and the next call to the model | turn, cycle |
+| stop reason `tool_use` | `tools`: run something, and call the model again | |
+| owner check | `tools`: code compares the customer of a record with the login. Its name in the field is object-level authorization | permission in the prompt |
+| strict mode | `tools`, in “How it works”: the form of a call is kept by constrained decoding | |
+| parallel tool calls | `tools`, in “How it works”: several calls in one reply | |
+| tool search | `tools`, in “How it works”: one tool that searches the others | |
+| agent, agent loop | `agent`: a model that uses tools in a loop. The loop is the agent loop | bot, assistant (for the program) |
+| step (of an agent) | `agent`: one call of the model, with the tools that its reply asks for. The answer is a step too. `training` has the training step | turn (except for the popover), iteration, round (for this) |
+| harness | `agent`: the program around the model of an agent | framework, wrapper |
+| step limit | `agent`: the most steps of one run, counted in code | maximum iterations |
+| equal call | `agent`, plain words: the same tool with the same values | duplicate, loop (for one call) |
+| token budget | `agent`, in “How it works”: the most tokens that all steps of one run may read | thinking budget (that is another setting) |
+| turn (of an agent) | `agent`, a popover: other programs call a step a turn | |
+| ReAct | `agent`, in “How it works”: thought and action by turns | |
+| context | `context`: everything that a model reads in one call | memory, history (for this), prompt (for all of it) |
+| context engineering | `context`: to choose what the model reads at each step | |
+| clearing tool results | `context`: one short line in place of an old result. The call stays | pruning, deleting |
+| compaction | `context`: a summary takes the place of the old messages. In the text, mostly “summary” | compression |
+| own words | `context`, plain words: the messages of the customer, copied word for word by code | |
+| context rot | `context`, in “How it works”: worse answers from a longer context | |
+| loading on demand | `context`, in “How it works”: names in the context, and the model opens what it needs | just in time, lazy loading |
+| notes (of an agent) | `context`, in “How it works”: a file outside the context. Memory is named in the popover | scratchpad |
+| agentic search | `agentic`: the model decides what to search for, and when it has enough. Also called agentic RAG. “Agentic retrieval” is another thing at Microsoft: several searches, planned before the first page is read | multi-step search, smart search |
+| one fixed search | `agentic`, plain words: your code searches once, and calls the model once. Microsoft calls it classic RAG | simple RAG, naive RAG |
+| name a page | `agentic`, plain words: a question names a page when a word in it fits only this page, such as “G-72”. “Gas spring” fits 40 pages, so it names none | hold a word of the page |
+| rule in the system prompt | `agentic`, `inject`: one more sentence there, for example that tells the model to read on | one sentence, sentence in the prompt |
+| asking every time | `agentic`, plain words: each answer goes back once with the same text, and nobody checks it | one sentence after every answer |
+| part number | `agentic`: G-72, M-18 or B-33. The third check looks for it | name, part name |
+| send back | `agentic`, plain words: your code returns an answer to the model with what a check found | round (that is a tool call with its result), retry (that is a request sent again) |
+| workflow | `workflow`: calls of a model and code, in an order that you wrote down. “Fixed steps” is the plain word for the same thing | pipeline, flow |
+| router | `workflow`: a first step that sends a request to the steps that fit. `choose` has model routing, which picks a model | classifier (for this step) |
+| parallelization | `workflow`: several calls at the same time, for parts that do not need each other | |
+| evaluator-optimizer | `workflow`: a check that sends work back, with a limit | |
+| lead, orchestrator | `workflow`: the agent that gives out tasks to subagents | manager, boss |
+| subagent | `workflow`: an agent with its own context and one task, which gives back a short text | worker, child |
+| handoff | `workflow`, in “How it works”: another agent takes over the chat | transfer |
+| the agent with the rule in code; fixed steps, and the model checks the rule; fixed steps with the rule in code | `workflow`, plain words: the names of the ways in the test, next to “the agent”. The last one is the workflow | way 1, way 2, the repair |
+| MCP (Model Context Protocol) | `mcp`: a standard way for an app to ask a server which tools it has, and to have one run | |
+| MCP server, MCP client, host | `mcp`: the program that offers tools, the part of an app that talks to one server, and the app around it | connector, plugin |
+| stdio | `mcp`: an app starts a server as a program, and they talk over its standard input and output | |
+| JSON-RPC, OAuth | `mcp`, popovers | |
+| access token | `mcp`: the key that an app gets for a user at the login, and sends with each request | token (alone, as a token is a piece of text for the model) |
+| rug pull | `mcp`: a server changes a tool after you allowed it | |
+| indirect prompt injection | `inject`: prompt injection through a text that the app reads by itself | hidden order, trick |
+| text from outside | `inject`, plain words: a text that a stranger can write, such as an email, a web page, a review or the result of somebody else’s tool | untrusted content, foreign text |
+| tried, done | `inject`, plain words: the model made the call, and the call changed something or sent data. Always name both | attack success rate, blocked |
+| limit (in code) | `inject`, plain words: code that decides at each call if a tool may run | guardrail, sandbox |
+| lethal trifecta | `inject`: private data, a text from outside and a way out, in one run | |
+| obey | `inject`, plain words: the model does what a stranger’s text asks | hit, fall for |
+| a run for each email | `inject`, plain words: each email stands in a context of its own | isolation, sandbox |
+| DKIM and DMARC | `inject`, a popover: checks that say which domain sent an email | |
+| least privilege | `inject`: a run gets only the tools and rights that its job needs | |
+| data exfiltration | `inject`, in “How it works”: data leaves by a way that nobody planned, such as the address of a picture | |
+| Rule of Two | `inject`, in “How it works”: without a person, at most two of three things in one run | |
+| approval | `approve`: a person says yes or no before an action runs. It comes from the one who has the damage: the shop, or you on your own computer. A customer’s yes is not one | confirmation (that is the customer’s yes) |
+| approval request, request | `approve`: what the person reads before the yes. Your code writes it. A customer sends a “message”, and never a “request” | card (a reader thinks of a bank card), ticket |
+| list of refunds, entry | `approve`, plain words: your own table with one entry for each refund. It stops a repeat | key (for this list) |
+| limit for one refund, sum of the day | `approve`, plain words: what may leave without a person | budget, cap |
+| approval fatigue | `approve`, in “How it works”: a person who is asked all the time stops reading | alert fatigue |
+| sandbox | `approve`, in “How it works”: a closed place for a program, without your files, keys and network | jail, safe mode |
+| task (of an agent test) | `agenttest`: a message, a login, and the shop that must be there at the end. | scenario, test case (for this) |
+| run (of a task) | `agenttest`, plain words: one try at a task, good or bad. Also called a trial | attempt, session |
+| outcome | `agenttest`: what is true in the shop at the end of a run | end state, result (that is what a tool gives back) |
+| shop check | `agenttest`, plain words: compares the shop after a run with the shop that must be there | state check |
+| environment (of an agent) | `agenttest`: what an agent can read and change. Each run gets a fresh copy | sandbox (for this) |
+| path (trajectory) | `agenttest`: the calls of one run, in their order | way (as a term), route |
+| path rule | `agenttest`: names a harm that no path may do. For a single task, also a step that must happen | guardrail |
+| pass^k | `agenttest`: the share of tasks that are right in all of k runs. pass@k stands only in its popover | reliability score |
+| fake | `agenttest`, in “How it works”: takes the place of a real service in a test, and writes down what it got | mock, stub |
+| simulated user | `agenttest`, in “How it works”: a second model that plays the customer | user simulator, fake customer |

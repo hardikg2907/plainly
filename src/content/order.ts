@@ -29,4 +29,13 @@ export const LESSON_IDS = [
   "release",
   "live",
   "abtest",
+  "tools",
+  "agent",
+  "agentic",
+  "context",
+  "workflow",
+  "inject",
+  "approve",
+  "mcp",
+  "agenttest",
 ];
